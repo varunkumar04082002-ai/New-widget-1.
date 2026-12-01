@@ -340,77 +340,138 @@ jobs:
           }
           JAVA
 
+          # Consistent vector icons and soft icon backgrounds for the four activities.
+          cat > android/app/src/main/res/drawable/ic_activity_meditation.xml <<'XML'
+          <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
+            <path android:fillColor="#00000000" android:strokeColor="#7357B5" android:strokeWidth="1.8" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M12,3.5a2.1,2.1 0,1 0,0.01 0M7.2,20c0,-3 1.8,-5 4.8,-5s4.8,2 4.8,5M5,11.5c1.1,-1.5 2.5,-2.2 4,-2.2M19,11.5c-1.1,-1.5 -2.5,-2.2 -4,-2.2"/>
+          </vector>
+          XML
+          cat > android/app/src/main/res/drawable/ic_activity_study.xml <<'XML'
+          <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
+            <path android:fillColor="#00000000" android:strokeColor="#397FB8" android:strokeWidth="1.8" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M4,4.5c3.1,-0.8 5.8,-0.3 8,1.5v14c-2.2,-1.8 -4.9,-2.3 -8,-1.5zM20,4.5c-3.1,-0.8 -5.8,-0.3 -8,1.5v14c2.2,-1.8 4.9,-2.3 8,-1.5z"/>
+          </vector>
+          XML
+          cat > android/app/src/main/res/drawable/ic_activity_exercise.xml <<'XML'
+          <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
+            <path android:fillColor="#00000000" android:strokeColor="#27865A" android:strokeWidth="1.8" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M5,17.5l3.2,-5.2 3.1,2.1 4.1,-7.1 3.6,2.2M15.5,9.5l0.1,-2.2 2.2,0.1"/>
+            <path android:fillColor="#27865A" android:pathData="M4,19h16v1.5H4z"/>
+          </vector>
+          XML
+          cat > android/app/src/main/res/drawable/ic_activity_journaling.xml <<'XML'
+          <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
+            <path android:fillColor="#00000000" android:strokeColor="#B47A2E" android:strokeWidth="1.8" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M5,4.5h10l4,4V20H5zM15,4.5V9h4M8,12h8M8,15.5h8"/>
+          </vector>
+          XML
+          cat > android/app/src/main/res/drawable/bg_activity_meditation.xml <<'XML'
+          <shape xmlns:android="http://schemas.android.com/apk/res/android"><solid android:color="#F0ECF9"/><corners android:radius="12dp"/></shape>
+          XML
+          cat > android/app/src/main/res/drawable/bg_activity_study.xml <<'XML'
+          <shape xmlns:android="http://schemas.android.com/apk/res/android"><solid android:color="#EAF2F9"/><corners android:radius="12dp"/></shape>
+          XML
+          cat > android/app/src/main/res/drawable/bg_activity_exercise.xml <<'XML'
+          <shape xmlns:android="http://schemas.android.com/apk/res/android"><solid android:color="#E9F4ED"/><corners android:radius="12dp"/></shape>
+          XML
+          cat > android/app/src/main/res/drawable/bg_activity_journaling.xml <<'XML'
+          <shape xmlns:android="http://schemas.android.com/apk/res/android"><solid android:color="#F8F0E5"/><corners android:radius="12dp"/></shape>
+          XML
+
           cat > android/app/src/main/res/layout/meal_diary_activity_widget.xml <<'XML'
           <?xml version="1.0" encoding="utf-8"?>
           <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
             android:id="@+id/activity_widget_root"
             android:layout_width="match_parent" android:layout_height="match_parent"
-            android:orientation="vertical" android:padding="14dp"
+            android:orientation="vertical" android:padding="16dp"
             android:background="@drawable/meal_diary_activity_widget_background">
             <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
               android:orientation="horizontal" android:gravity="center_vertical">
               <TextView android:layout_width="0dp" android:layout_height="wrap_content"
                 android:layout_weight="1" android:text="DAILY ACTIVITY" android:textSize="12sp"
-                android:textStyle="bold" android:letterSpacing="0.08" android:textColor="#52645A"/>
+                android:textStyle="bold" android:letterSpacing="0.10" android:textColor="#52645A"/>
               <TextView android:id="@+id/activity_widget_date" android:layout_width="wrap_content"
                 android:layout_height="wrap_content" android:text="TODAY" android:textSize="10sp"
                 android:textStyle="bold" android:textColor="#849188"/>
             </LinearLayout>
+
             <LinearLayout android:layout_width="match_parent" android:layout_height="0dp"
-              android:layout_weight="1" android:orientation="vertical" android:gravity="center_vertical"
-              android:paddingTop="5dp">
+              android:layout_weight="1" android:orientation="vertical"
+              android:gravity="top" android:paddingTop="15dp" android:paddingBottom="4dp">
+
               <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:orientation="horizontal" android:gravity="center_vertical">
-                <TextView android:layout_width="0dp" android:layout_height="wrap_content"
-                  android:layout_weight="1" android:text="◌  Meditation" android:textSize="12sp"
-                  android:textStyle="bold" android:textColor="#292D35"/>
+                android:orientation="horizontal" android:gravity="center_vertical" android:paddingBottom="10dp">
+                <ImageView android:layout_width="34dp" android:layout_height="34dp"
+                  android:padding="7dp" android:background="@drawable/bg_activity_meditation"
+                  android:src="@drawable/ic_activity_meditation" android:contentDescription="Meditation"/>
+                <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
+                  android:layout_weight="1" android:orientation="vertical" android:paddingStart="10dp">
+                  <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:text="Meditation" android:textSize="13sp" android:textStyle="bold" android:textColor="#252D2A"/>
+                  <ProgressBar android:id="@+id/activity_meditation_progress" style="?android:attr/progressBarStyleHorizontal"
+                    android:layout_width="match_parent" android:layout_height="6dp" android:layout_marginTop="6dp"
+                    android:max="40" android:progress="0" android:progressTint="#8B79C7" android:progressBackgroundTint="#EAE6F4"/>
+                </LinearLayout>
                 <TextView android:id="@+id/activity_meditation_time" android:layout_width="wrap_content"
                   android:layout_height="wrap_content" android:text="0 min / 40 min" android:textSize="11sp"
-                  android:textStyle="bold" android:textColor="#6F5BA9"/>
+                  android:textStyle="bold" android:textColor="#6F5BA9" android:paddingStart="8dp"/>
               </LinearLayout>
-              <ProgressBar android:id="@+id/activity_meditation_progress" style="?android:attr/progressBarStyleHorizontal"
-                android:layout_width="match_parent" android:layout_height="5dp" android:max="40"
-                android:progress="0" android:progressTint="#8B79C7" android:progressBackgroundTint="#EAE6F4"/>
+
               <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginTop="9dp">
-                <TextView android:layout_width="0dp" android:layout_height="wrap_content"
-                  android:layout_weight="1" android:text="▤  Study" android:textSize="12sp"
-                  android:textStyle="bold" android:textColor="#292D35"/>
+                android:orientation="horizontal" android:gravity="center_vertical" android:paddingBottom="10dp">
+                <ImageView android:layout_width="34dp" android:layout_height="34dp"
+                  android:padding="7dp" android:background="@drawable/bg_activity_study"
+                  android:src="@drawable/ic_activity_study" android:contentDescription="Study"/>
+                <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
+                  android:layout_weight="1" android:orientation="vertical" android:paddingStart="10dp">
+                  <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:text="Study" android:textSize="13sp" android:textStyle="bold" android:textColor="#252D2A"/>
+                  <ProgressBar android:id="@+id/activity_study_progress" style="?android:attr/progressBarStyleHorizontal"
+                    android:layout_width="match_parent" android:layout_height="6dp" android:layout_marginTop="6dp"
+                    android:max="120" android:progress="0" android:progressTint="#4B91C8" android:progressBackgroundTint="#E2EDF5"/>
+                </LinearLayout>
                 <TextView android:id="@+id/activity_study_time" android:layout_width="wrap_content"
                   android:layout_height="wrap_content" android:text="0 min / 2 hr" android:textSize="11sp"
-                  android:textStyle="bold" android:textColor="#3F79AA"/>
+                  android:textStyle="bold" android:textColor="#3F79AA" android:paddingStart="8dp"/>
               </LinearLayout>
-              <ProgressBar android:id="@+id/activity_study_progress" style="?android:attr/progressBarStyleHorizontal"
-                android:layout_width="match_parent" android:layout_height="5dp" android:max="120"
-                android:progress="0" android:progressTint="#4B91C8" android:progressBackgroundTint="#E2EDF5"/>
+
               <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginTop="9dp">
-                <TextView android:layout_width="0dp" android:layout_height="wrap_content"
-                  android:layout_weight="1" android:text="↗  Exercise" android:textSize="12sp"
-                  android:textStyle="bold" android:textColor="#292D35"/>
+                android:orientation="horizontal" android:gravity="center_vertical" android:paddingBottom="10dp">
+                <ImageView android:layout_width="34dp" android:layout_height="34dp"
+                  android:padding="7dp" android:background="@drawable/bg_activity_exercise"
+                  android:src="@drawable/ic_activity_exercise" android:contentDescription="Exercise"/>
+                <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
+                  android:layout_weight="1" android:orientation="vertical" android:paddingStart="10dp">
+                  <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:text="Exercise" android:textSize="13sp" android:textStyle="bold" android:textColor="#252D2A"/>
+                  <ProgressBar android:id="@+id/activity_exercise_progress" style="?android:attr/progressBarStyleHorizontal"
+                    android:layout_width="match_parent" android:layout_height="6dp" android:layout_marginTop="6dp"
+                    android:max="30" android:progress="0" android:progressTint="#39966A" android:progressBackgroundTint="#E1EFE7"/>
+                </LinearLayout>
                 <TextView android:id="@+id/activity_exercise_time" android:layout_width="wrap_content"
                   android:layout_height="wrap_content" android:text="0 min / 30 min" android:textSize="11sp"
-                  android:textStyle="bold" android:textColor="#28764F"/>
+                  android:textStyle="bold" android:textColor="#28764F" android:paddingStart="8dp"/>
               </LinearLayout>
-              <ProgressBar android:id="@+id/activity_exercise_progress" style="?android:attr/progressBarStyleHorizontal"
-                android:layout_width="match_parent" android:layout_height="5dp"
-                android:max="30" android:progress="0" android:progressTint="#39966A" android:progressBackgroundTint="#E1EFE7"/>
+
               <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginTop="9dp">
-                <TextView android:layout_width="0dp" android:layout_height="wrap_content"
-                  android:layout_weight="1" android:text="✎  Journaling" android:textSize="12sp"
-                  android:textStyle="bold" android:textColor="#292D35"/>
+                android:orientation="horizontal" android:gravity="center_vertical">
+                <ImageView android:layout_width="34dp" android:layout_height="34dp"
+                  android:padding="7dp" android:background="@drawable/bg_activity_journaling"
+                  android:src="@drawable/ic_activity_journaling" android:contentDescription="Journaling"/>
+                <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
+                  android:layout_weight="1" android:orientation="vertical" android:paddingStart="10dp">
+                  <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:text="Journaling" android:textSize="13sp" android:textStyle="bold" android:textColor="#252D2A"/>
+                  <ProgressBar android:id="@+id/activity_journal_progress" style="?android:attr/progressBarStyleHorizontal"
+                    android:layout_width="match_parent" android:layout_height="6dp" android:layout_marginTop="6dp"
+                    android:max="20" android:progress="0" android:progressTint="#C58B45" android:progressBackgroundTint="#F3EADB"/>
+                </LinearLayout>
                 <TextView android:id="@+id/activity_journal_time" android:layout_width="wrap_content"
                   android:layout_height="wrap_content" android:text="0 min / 20 min" android:textSize="11sp"
-                  android:textStyle="bold" android:textColor="#A87832"/>
+                  android:textStyle="bold" android:textColor="#A87832" android:paddingStart="8dp"/>
               </LinearLayout>
-              <ProgressBar android:id="@+id/activity_journal_progress" style="?android:attr/progressBarStyleHorizontal"
-                android:layout_width="match_parent" android:layout_height="5dp"
-                android:max="20" android:progress="0" android:progressTint="#C58B45" android:progressBackgroundTint="#F3EADB"/>
             </LinearLayout>
+
             <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
-              android:text="Today's recorded time · targets shown at right"
-              android:textSize="9sp" android:textColor="#89948D" android:paddingTop="5dp"/>
+              android:text="TODAY'S RECORDED TIME" android:textSize="9sp"
+              android:textStyle="bold" android:letterSpacing="0.06" android:textColor="#89948D" android:paddingTop="4dp"/>
           </LinearLayout>
           XML
 
