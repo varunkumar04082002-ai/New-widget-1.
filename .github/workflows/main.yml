@@ -32,8 +32,9 @@ jobs:
 
       - name: Prepare Meal Diary
         run: |
+          test -f MealDiary-5-daily-activity-widget.html || { echo "ERROR: MealDiary-5-daily-activity-widget.html is missing from the repository root."; ls -la; exit 1; }
           mkdir -p www
-          cp MealDiary-5.html www/index.html
+          cp MealDiary-5-daily-activity-widget.html www/index.html
 
       - name: Create Capacitor configuration
         run: |
@@ -434,7 +435,7 @@ jobs:
 
           cat > android/app/src/main/res/values/meal_diary_activity_widget_strings.xml <<'XML'
           <?xml version="1.0" encoding="utf-8"?>
-          <resources><string name="meal_diary_activity_widget_description">Today's meditation, study, exercise and journaling time against daily targets</string></resources>
+          <resources><string name="meal_diary_activity_widget_description">Daily activity time and progress targets</string></resources>
           XML
 
           python3 - <<'PY'
