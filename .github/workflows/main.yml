@@ -32,9 +32,9 @@ jobs:
 
       - name: Prepare Meal Diary
         run: |
-          test -f MealDiary-5-daily-activity-widget.html || { echo "ERROR: MealDiary-5-daily-activity-widget.html is missing from the repository root."; ls -la; exit 1; }
+          test -f MealDiary-5.html || { echo "ERROR: MealDiary-5.html is missing from the repository root."; ls -la; exit 1; }
           mkdir -p www
-          cp MealDiary-5-daily-activity-widget.html www/index.html
+          cp MealDiary-5.html www/index.html
 
       - name: Create Capacitor configuration
         run: |
