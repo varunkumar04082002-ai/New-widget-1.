@@ -342,6 +342,16 @@ jobs:
               }
               v.setImageViewResource(R.id.activity_widget_background_layer,color==1?R.drawable.meal_diary_activity_widget_background_black:R.drawable.meal_diary_activity_widget_background);
               v.setFloat(R.id.activity_widget_background_layer,"setAlpha",Math.max(0f,Math.min(100,opacity))/100f);
+              int foreground=color==1?android.graphics.Color.WHITE:android.graphics.Color.rgb(37,45,42);
+              int secondary=color==1?android.graphics.Color.rgb(220,226,222):android.graphics.Color.rgb(82,100,90);
+              v.setTextColor(R.id.activity_widget_title,secondary);
+              v.setTextColor(R.id.activity_widget_date,color==1?android.graphics.Color.rgb(220,226,222):android.graphics.Color.rgb(132,145,136));
+              v.setTextColor(R.id.activity_widget_settings,color==1?android.graphics.Color.rgb(220,226,222):android.graphics.Color.rgb(132,145,136));
+              v.setTextColor(R.id.activity_meditation_label,foreground);
+              v.setTextColor(R.id.activity_study_label,foreground);
+              v.setTextColor(R.id.activity_exercise_label,foreground);
+              v.setTextColor(R.id.activity_journal_label,foreground);
+              v.setTextColor(R.id.activity_widget_footer,color==1?android.graphics.Color.rgb(205,213,208):android.graphics.Color.rgb(137,148,141));
             }
             private static void row(RemoteViews v,JSONObject d,String key,int textId,int barId,int target,String color){
               int mins=Math.max(0,d.optInt(key,0));
@@ -471,7 +481,7 @@ jobs:
             <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
               android:orientation="horizontal" android:gravity="center_vertical">
               <TextView android:layout_width="0dp" android:layout_height="wrap_content"
-                android:layout_weight="1" android:text="DAILY ACTIVITY" android:textSize="12sp"
+                android:layout_weight="1" android:id="@+id/activity_widget_title" android:text="DAILY ACTIVITY" android:textSize="12sp"
                 android:textStyle="bold" android:letterSpacing="0.10" android:textColor="#52645A"/>
               <TextView android:id="@+id/activity_widget_date" android:layout_width="wrap_content"
                 android:layout_height="wrap_content" android:text="TODAY" android:textSize="10sp"
@@ -493,7 +503,7 @@ jobs:
                 <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
                   android:layout_weight="1" android:orientation="vertical" android:paddingStart="10dp">
                   <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-                    android:text="Meditation" android:textSize="13sp" android:textStyle="bold" android:textColor="#252D2A"/>
+                    android:id="@+id/activity_meditation_label" android:text="Meditation" android:textSize="13sp" android:textStyle="bold" android:textColor="#252D2A"/>
                   <ProgressBar android:id="@+id/activity_meditation_progress" style="?android:attr/progressBarStyleHorizontal"
                     android:layout_width="match_parent" android:layout_height="6dp" android:layout_marginTop="6dp"
                     android:max="40" android:progress="0" android:progressTint="#8B79C7" android:progressBackgroundTint="#EAE6F4"/>
@@ -511,7 +521,7 @@ jobs:
                 <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
                   android:layout_weight="1" android:orientation="vertical" android:paddingStart="10dp">
                   <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-                    android:text="Study" android:textSize="13sp" android:textStyle="bold" android:textColor="#252D2A"/>
+                    android:id="@+id/activity_study_label" android:text="Study" android:textSize="13sp" android:textStyle="bold" android:textColor="#252D2A"/>
                   <ProgressBar android:id="@+id/activity_study_progress" style="?android:attr/progressBarStyleHorizontal"
                     android:layout_width="match_parent" android:layout_height="6dp" android:layout_marginTop="6dp"
                     android:max="120" android:progress="0" android:progressTint="#4B91C8" android:progressBackgroundTint="#E2EDF5"/>
@@ -529,7 +539,7 @@ jobs:
                 <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
                   android:layout_weight="1" android:orientation="vertical" android:paddingStart="10dp">
                   <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-                    android:text="Exercise" android:textSize="13sp" android:textStyle="bold" android:textColor="#252D2A"/>
+                    android:id="@+id/activity_exercise_label" android:text="Exercise" android:textSize="13sp" android:textStyle="bold" android:textColor="#252D2A"/>
                   <ProgressBar android:id="@+id/activity_exercise_progress" style="?android:attr/progressBarStyleHorizontal"
                     android:layout_width="match_parent" android:layout_height="6dp" android:layout_marginTop="6dp"
                     android:max="30" android:progress="0" android:progressTint="#39966A" android:progressBackgroundTint="#E1EFE7"/>
@@ -547,7 +557,7 @@ jobs:
                 <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
                   android:layout_weight="1" android:orientation="vertical" android:paddingStart="10dp">
                   <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-                    android:text="Journaling" android:textSize="13sp" android:textStyle="bold" android:textColor="#252D2A"/>
+                    android:id="@+id/activity_journal_label" android:text="Journaling" android:textSize="13sp" android:textStyle="bold" android:textColor="#252D2A"/>
                   <ProgressBar android:id="@+id/activity_journal_progress" style="?android:attr/progressBarStyleHorizontal"
                     android:layout_width="match_parent" android:layout_height="6dp" android:layout_marginTop="6dp"
                     android:max="20" android:progress="0" android:progressTint="#C58B45" android:progressBackgroundTint="#F3EADB"/>
@@ -559,7 +569,7 @@ jobs:
             </LinearLayout>
 
             <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
-              android:text="TODAY'S RECORDED TIME" android:textSize="9sp"
+              android:id="@+id/activity_widget_footer" android:text="TODAY'S RECORDED TIME" android:textSize="9sp"
               android:textStyle="bold" android:letterSpacing="0.06" android:textColor="#89948D" android:paddingTop="4dp"/>
             </LinearLayout>
           </FrameLayout>
@@ -584,7 +594,7 @@ jobs:
           cat > android/app/src/main/res/xml/meal_diary_activity_widget_info.xml <<'XML'
           <?xml version="1.0" encoding="utf-8"?>
           <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
-            android:minWidth="250dp" android:minHeight="180dp"
+            android:minWidth="250dp" android:minHeight="130dp" android:minResizeHeight="130dp"
             android:targetCellWidth="4" android:targetCellHeight="2"
             android:updatePeriodMillis="1800000"
             android:initialLayout="@layout/meal_diary_activity_widget"
