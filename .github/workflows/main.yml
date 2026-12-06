@@ -204,6 +204,8 @@ jobs:
           import android.content.Context;
           import android.content.Intent;
           import android.content.SharedPreferences;
+          import android.graphics.Color;
+          import android.content.res.Configuration;
           import android.widget.RemoteViews;
           import org.json.JSONObject;
           public class MealDiaryWellnessWidgetProvider extends AppWidgetProvider {
@@ -217,57 +219,196 @@ jobs:
               JSONObject d=null; try { String s=p.getString("snapshot",""); if(!s.isEmpty())d=new JSONObject(s); } catch(Exception ignored){}
               for(int id:ids){
                 RemoteViews v=new RemoteViews(c.getPackageName(),R.layout.meal_diary_wellness_widget);
-                if(d==null){v.setTextViewText(R.id.widget_score,"-- / 60");v.setTextViewText(R.id.widget_status,"Open Meal Diary to sync");}
-                else {
+                applyBackground(c,v,id);
+                Intent settings=new Intent(c,MealDiaryWellnessWidgetSettingsActivity.class);
+                settings.putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID,id);
+                PendingIntent settingsPi=PendingIntent.getActivity(c,7100+id,settings,PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE);
+                v.setOnClickPendingIntent(R.id.widget_settings,settingsPi);
+                if(d==null){
+                  v.setTextViewText(R.id.widget_score,"-- / 60");v.setTextViewText(R.id.widget_status,"Open Meal Diary to sync");
+                  setCategory(v,R.id.widget_food,R.id.widget_food_progress,"Food",0);
+                  setCategory(v,R.id.widget_sleep,R.id.widget_sleep_progress,"Sleep",0);
+                  setCategory(v,R.id.widget_meditation,R.id.widget_meditation_progress,"Meditation",0);
+                  setCategory(v,R.id.widget_journaling,R.id.widget_journaling_progress,"Journaling",0);
+                  setCategory(v,R.id.widget_exercise,R.id.widget_exercise_progress,"Exercise",0);
+                  setCategory(v,R.id.widget_study,R.id.widget_study_progress,"Study",0);
+                } else {
                   double total=d.optDouble("total",0);
                   v.setTextViewText(R.id.widget_score,String.format(java.util.Locale.getDefault(),"%.1f / 60",total));
-                  v.setTextViewText(R.id.widget_status,d.optString("label","Weekly wellness"));
+                  v.setTextViewText(R.id.widget_status,d.optString("label","WELLNESS SCORE"));
                   v.setProgressBar(R.id.widget_progress,60,(int)Math.max(0,Math.min(60,Math.round(total))),false);
-                  v.setTextViewText(R.id.widget_food,line("Food",d,"food"));
-                  v.setTextViewText(R.id.widget_sleep,line("Sleep",d,"sleep"));
-                  v.setTextViewText(R.id.widget_meditation,line("Meditation",d,"meditation"));
-                  v.setTextViewText(R.id.widget_journaling,line("Journaling",d,"journaling"));
-                  v.setTextViewText(R.id.widget_exercise,line("Exercise",d,"exercise"));
-                  v.setTextViewText(R.id.widget_study,line("Study",d,"study"));
+                  setCategory(v,R.id.widget_food,R.id.widget_food_progress,"Food",d.optDouble("food",0));
+                  setCategory(v,R.id.widget_sleep,R.id.widget_sleep_progress,"Sleep",d.optDouble("sleep",0));
+                  setCategory(v,R.id.widget_meditation,R.id.widget_meditation_progress,"Meditation",d.optDouble("meditation",0));
+                  setCategory(v,R.id.widget_journaling,R.id.widget_journaling_progress,"Journaling",d.optDouble("journaling",0));
+                  setCategory(v,R.id.widget_exercise,R.id.widget_exercise_progress,"Exercise",d.optDouble("exercise",0));
+                  setCategory(v,R.id.widget_study,R.id.widget_study_progress,"Study",d.optDouble("study",0));
                 }
                 Intent launch=c.getPackageManager().getLaunchIntentForPackage(c.getPackageName());
-                if(launch!=null){PendingIntent pi=PendingIntent.getActivity(c,7100+id,launch,PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE);v.setOnClickPendingIntent(R.id.widget_root,pi);}
+                if(launch!=null){PendingIntent pi=PendingIntent.getActivity(c,7200+id,launch,PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE);v.setOnClickPendingIntent(R.id.widget_root,pi);}
                 m.updateAppWidget(id,v);
               }
             }
-            private static String line(String n,JSONObject d,String k){return String.format(java.util.Locale.getDefault(),"%s  %.1f / 10",n,d.optDouble(k,0));}
+            private static void setCategory(RemoteViews v,int textId,int barId,String name,double score){
+              double value=Math.max(0,Math.min(10,score));
+              v.setTextViewText(textId,String.format(java.util.Locale.getDefault(),"%s  %.1f / 10",name,value));
+              v.setProgressBar(barId,100,(int)Math.round(value*10),false);
+            }
+            private static void applyBackground(Context c,RemoteViews v,int id){
+              SharedPreferences p=c.getSharedPreferences("meal_diary_wellness_widget_settings",Context.MODE_PRIVATE);
+              int opacity=p.getInt("opacity_"+id,p.getBoolean("opaque_"+id,true)?100:0);
+              int color=p.getInt("color_"+id,0);
+              if(p.getBoolean("match_dark_"+id,false)){
+                int night=c.getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK;
+                color=night==Configuration.UI_MODE_NIGHT_YES?1:0;
+              }
+              v.setImageViewResource(R.id.wellness_widget_background_layer,color==1?R.drawable.meal_diary_wellness_widget_background_black:R.drawable.meal_diary_widget_background);
+              v.setFloat(R.id.wellness_widget_background_layer,"setAlpha",Math.max(0,Math.min(100,opacity))/100f);
+              int foreground=color==1?Color.WHITE:Color.rgb(31,55,43);
+              int secondary=color==1?Color.rgb(220,230,224):Color.rgb(91,111,99);
+              v.setTextColor(R.id.wellness_widget_heading,secondary);
+              v.setTextColor(R.id.widget_score,foreground);
+              v.setTextColor(R.id.widget_status,secondary);
+              v.setTextColor(R.id.widget_food,foreground);v.setTextColor(R.id.widget_sleep,foreground);
+              v.setTextColor(R.id.widget_meditation,foreground);v.setTextColor(R.id.widget_journaling,foreground);
+              v.setTextColor(R.id.widget_exercise,foreground);v.setTextColor(R.id.widget_study,foreground);
+              int a=Math.max(0,Math.min(100,opacity))*255/100;
+              int[] cardIds={R.id.wellness_card_food,R.id.wellness_card_sleep,R.id.wellness_card_meditation,R.id.wellness_card_journaling,R.id.wellness_card_exercise,R.id.wellness_card_study};
+              int[] light={0xFFE7F3EB,0xFFE8F1F8,0xFFF0ECF8,0xFFF7F0E4,0xFFE7F3EB,0xFFE8F1F8};
+              int[] dark={0xFF26352D,0xFF26333D,0xFF302A3D,0xFF3A3023,0xFF26352D,0xFF26333D};
+              for(int i=0;i<cardIds.length;i++){int base=color==1?dark[i]:light[i];v.setInt(cardIds[i],"setBackgroundColor",Color.argb(a,Color.red(base),Color.green(base),Color.blue(base)));}
+            }
           }
           JAVA
+          cat > android/app/src/main/java/com/varun/mealdiary/MealDiaryWellnessWidgetSettingsActivity.java <<'JAVA'
+          package com.varun.mealdiary;
+          import android.app.Activity;
+          import android.appwidget.AppWidgetManager;
+          import android.content.Intent;
+          import android.content.SharedPreferences;
+          import android.content.res.Configuration;
+          import android.graphics.Color;
+          import android.graphics.drawable.GradientDrawable;
+          import android.os.Bundle;
+          import android.view.Gravity;
+          import android.view.View;
+          import android.widget.Button;
+          import android.widget.LinearLayout;
+          import android.widget.RadioButton;
+          import android.widget.RadioGroup;
+          import android.widget.SeekBar;
+          import android.widget.Switch;
+          import android.widget.TextView;
+          public class MealDiaryWellnessWidgetSettingsActivity extends Activity {
+            private int widgetId,selectedColor,selectedOpacity; private boolean matchDark;
+            private SharedPreferences prefs; private LinearLayout preview; private TextView opacityValue; private RadioButton white,black; private Switch darkSwitch;
+            private int dp(float n){return (int)(n*getResources().getDisplayMetrics().density+0.5f);}
+            private TextView label(String value,int size,int color){TextView t=new TextView(this);t.setText(value);t.setTextSize(size);t.setTextColor(color);return t;}
+            private GradientDrawable shape(int color,int alpha){GradientDrawable d=new GradientDrawable();d.setColor((Math.max(0,Math.min(100,alpha))*255/100<<24)|(color&0x00ffffff));d.setCornerRadius(dp(22));d.setStroke(dp(1),color==Color.BLACK?0x33444444:0xFFE2EAE3);return d;}
+            private int resolvedColor(){if(matchDark)return (getResources().getConfiguration().uiMode&Configuration.UI_MODE_NIGHT_MASK)==Configuration.UI_MODE_NIGHT_YES?Color.BLACK:Color.WHITE;return selectedColor==1?Color.BLACK:Color.WHITE;}
+            private void refreshPreview(){int c=resolvedColor();preview.setBackground(shape(c,selectedOpacity));for(int i=0;i<preview.getChildCount();i++){View v=preview.getChildAt(i);if(v instanceof TextView)((TextView)v).setTextColor(c==Color.BLACK?Color.WHITE:Color.rgb(31,55,43));}opacityValue.setText(selectedOpacity+"%");}
+            @Override public void onCreate(Bundle state){
+              super.onCreate(state);widgetId=getIntent().getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID,AppWidgetManager.INVALID_APPWIDGET_ID);if(widgetId==AppWidgetManager.INVALID_APPWIDGET_ID){finish();return;}
+              prefs=getSharedPreferences("meal_diary_wellness_widget_settings",MODE_PRIVATE);selectedColor=prefs.getInt("color_"+widgetId,0);selectedOpacity=prefs.getInt("opacity_"+widgetId,prefs.getBoolean("opaque_"+widgetId,true)?100:0);matchDark=prefs.getBoolean("match_dark_"+widgetId,false);
+              LinearLayout page=new LinearLayout(this);page.setOrientation(LinearLayout.VERTICAL);page.setPadding(dp(22),dp(26),dp(22),dp(18));page.setBackgroundColor(Color.rgb(12,14,17));
+              TextView title=label("Widget settings",22,Color.WHITE);title.setTypeface(null,1);page.addView(title,new LinearLayout.LayoutParams(-1,dp(54)));
+              preview=new LinearLayout(this);preview.setOrientation(LinearLayout.VERTICAL);preview.setGravity(Gravity.CENTER);preview.setPadding(dp(16),dp(14),dp(16),dp(14));
+              TextView head=label("DAILY WELLNESS                              ⚙",12,Color.DKGRAY);head.setTypeface(null,1);preview.addView(head);
+              TextView score=label("12.8 / 60                         POOR",22,Color.DKGRAY);score.setTypeface(null,1);preview.addView(score);
+              TextView rows=label("\nFOOD  3.8 / 10          JOURNALING  1.4 / 10\n\nSLEEP  4.1 / 10          EXERCISE  0.6 / 10\n\nMEDITATION  0.4 / 10       STUDY  2.5 / 10",12,Color.DKGRAY);rows.setTypeface(null,1);preview.addView(rows);
+              LinearLayout.LayoutParams pp=new LinearLayout.LayoutParams(-1,dp(205));pp.setMargins(0,dp(14),0,dp(20));page.addView(preview,pp);
+              LinearLayout location=new LinearLayout(this);location.setOrientation(LinearLayout.VERTICAL);location.setPadding(dp(18),dp(15),dp(18),dp(15));location.setBackground(shape(Color.rgb(38,40,43),100));TextView locationText=label("Daily Wellness widget",16,Color.WHITE);locationText.setTypeface(null,1);location.addView(locationText);LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,-2);lp.setMargins(0,0,0,dp(18));page.addView(location,lp);
+              TextView bgTitle=label("Background colour",14,0xFFB9BEC5);bgTitle.setTypeface(null,1);page.addView(bgTitle,new LinearLayout.LayoutParams(-1,dp(38)));
+              RadioGroup group=new RadioGroup(this);group.setOrientation(RadioGroup.VERTICAL);group.setPadding(dp(12),dp(4),dp(12),dp(4));group.setBackground(shape(Color.rgb(38,40,43),100));
+              white=new RadioButton(this);white.setText("White");white.setTextColor(Color.WHITE);white.setTextSize(16);white.setId(View.generateViewId());group.addView(white);
+              black=new RadioButton(this);black.setText("Black");black.setTextColor(Color.WHITE);black.setTextSize(16);black.setId(View.generateViewId());group.addView(black);group.check(selectedColor==1?black.getId():white.getId());
+              LinearLayout.LayoutParams gp=new LinearLayout.LayoutParams(-1,-2);gp.setMargins(0,0,0,dp(16));page.addView(group,gp);
+              LinearLayout opacityRow=new LinearLayout(this);opacityRow.setGravity(Gravity.CENTER_VERTICAL);TextView op=label("Opacity",15,Color.WHITE);op.setTypeface(null,1);opacityRow.addView(op,new LinearLayout.LayoutParams(0,-2,1));opacityValue=label(selectedOpacity+"%",15,Color.WHITE);opacityRow.addView(opacityValue);page.addView(opacityRow);
+              SeekBar seek=new SeekBar(this);seek.setMax(100);seek.setProgress(selectedOpacity);page.addView(seek,new LinearLayout.LayoutParams(-1,dp(42)));
+              darkSwitch=new Switch(this);darkSwitch.setText("Match with Dark mode");darkSwitch.setTextColor(Color.WHITE);darkSwitch.setTextSize(15);darkSwitch.setChecked(matchDark);LinearLayout.LayoutParams sp=new LinearLayout.LayoutParams(-1,dp(58));sp.setMargins(0,dp(12),0,dp(8));page.addView(darkSwitch,sp);
+              LinearLayout actions=new LinearLayout(this);actions.setGravity(Gravity.CENTER);Button cancel=new Button(this);cancel.setText("Cancel");Button save=new Button(this);save.setText("Save");actions.addView(cancel,new LinearLayout.LayoutParams(0,dp(52),1));actions.addView(save,new LinearLayout.LayoutParams(0,dp(52),1));page.addView(actions,new LinearLayout.LayoutParams(-1,dp(58)));
+              group.setOnCheckedChangeListener((g,id)->{selectedColor=id==black.getId()?1:0;refreshPreview();});seek.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener(){public void onProgressChanged(SeekBar b,int value,boolean user){selectedOpacity=value;refreshPreview();}public void onStartTrackingTouch(SeekBar b){}public void onStopTrackingTouch(SeekBar b){}});
+              darkSwitch.setOnCheckedChangeListener((b,checked)->{matchDark=checked;white.setEnabled(!checked);black.setEnabled(!checked);refreshPreview();});cancel.setOnClickListener(v->finish());
+              save.setOnClickListener(v->{prefs.edit().putInt("color_"+widgetId,selectedColor).putInt("opacity_"+widgetId,selectedOpacity).putBoolean("match_dark_"+widgetId,matchDark).putBoolean("opaque_"+widgetId,selectedOpacity>0).apply();MealDiaryWellnessWidgetProvider.updateAll(this);Intent result=new Intent();result.putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID,widgetId);setResult(RESULT_OK,result);finish();});
+              setContentView(page);refreshPreview();
+            }
+          }
+          JAVA
+
           cat > android/app/src/main/res/layout/meal_diary_wellness_widget.xml <<'XML'
           <?xml version="1.0" encoding="utf-8"?>
-          <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/widget_root" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:padding="13dp" android:background="@drawable/meal_diary_widget_background">
-            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="DAILY WELLNESS" android:textStyle="bold" android:textSize="11sp" android:textColor="#748078" />
-            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
-              <TextView android:id="@+id/widget_score" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="-- / 60" android:textSize="26sp" android:textStyle="bold" android:textColor="#193B2B" />
-              <TextView android:id="@+id/widget_status" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="end" android:text="Open Meal Diary to sync" android:textSize="11sp" android:textColor="#5C6B62" />
-            </LinearLayout>
-            <ProgressBar android:id="@+id/widget_progress" style="?android:attr/progressBarStyleHorizontal" android:layout_width="match_parent" android:layout_height="6dp" android:max="60" android:progress="0" android:progressTint="#329B68" android:progressBackgroundTint="#DDE8E0" />
-            <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:orientation="horizontal" android:paddingTop="5dp">
-              <LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:orientation="vertical">
-                <TextView android:id="@+id/widget_food" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:gravity="center_vertical" android:text="Food  — / 10" android:textSize="11sp" android:textColor="#263A30" />
-                <TextView android:id="@+id/widget_sleep" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:gravity="center_vertical" android:text="Sleep  — / 10" android:textSize="11sp" android:textColor="#263A30" />
-                <TextView android:id="@+id/widget_meditation" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:gravity="center_vertical" android:text="Meditation  — / 10" android:textSize="11sp" android:textColor="#263A30" />
+          <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+            android:id="@+id/widget_root" android:layout_width="match_parent" android:layout_height="match_parent">
+            <ImageView android:id="@+id/wellness_widget_background_layer" android:layout_width="match_parent" android:layout_height="match_parent"
+              android:src="@drawable/meal_diary_widget_background" android:scaleType="fitXY" android:contentDescription="Widget background"/>
+            <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:padding="12dp">
+              <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:orientation="horizontal">
+                <TextView android:id="@+id/wellness_widget_heading" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+                  android:text="DAILY WELLNESS" android:textStyle="bold" android:textSize="11sp" android:letterSpacing="0.09" android:textColor="#52645A"/>
+                <TextView android:id="@+id/widget_settings" android:layout_width="30dp" android:layout_height="30dp" android:gravity="center" android:text="⚙" android:textSize="17sp" android:textColor="#849188" android:contentDescription="Widget settings"/>
               </LinearLayout>
-              <LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:orientation="vertical" android:paddingStart="8dp">
-                <TextView android:id="@+id/widget_journaling" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:gravity="center_vertical" android:text="Journaling  — / 10" android:textSize="11sp" android:textColor="#263A30" />
-                <TextView android:id="@+id/widget_exercise" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:gravity="center_vertical" android:text="Exercise  — / 10" android:textSize="11sp" android:textColor="#263A30" />
-                <TextView android:id="@+id/widget_study" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:gravity="center_vertical" android:text="Study  — / 10" android:textSize="11sp" android:textColor="#263A30" />
+              <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
+                <TextView android:id="@+id/widget_score" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="-- / 60" android:textSize="25sp" android:textStyle="bold" android:textColor="#193B2B"/>
+                <TextView android:id="@+id/widget_status" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="end" android:text="Open Meal Diary to sync" android:textSize="10sp" android:textStyle="bold" android:textColor="#5C6B62"/>
+              </LinearLayout>
+              <ProgressBar android:id="@+id/widget_progress" style="?android:attr/progressBarStyleHorizontal" android:layout_width="match_parent" android:layout_height="7dp" android:layout_marginTop="4dp" android:layout_marginBottom="9dp" android:max="60" android:progress="0" android:progressTint="#329B68" android:progressBackgroundTint="#DDE8E0"/>
+              <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:orientation="horizontal">
+                <LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:orientation="vertical" android:paddingEnd="7dp">
+                  <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:orientation="vertical" android:gravity="center_vertical" android:padding="7dp" android:id="@+id/wellness_card_food" android:background="@drawable/wellness_category_food">
+                    <TextView android:id="@+id/widget_food" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Food  0.0 / 10" android:textSize="11sp" android:textStyle="bold" android:textColor="#263A30"/>
+                    <ProgressBar android:id="@+id/widget_food_progress" style="?android:attr/progressBarStyleHorizontal" android:layout_width="match_parent" android:layout_height="5dp" android:layout_marginTop="6dp" android:max="100" android:progress="0" android:progressTint="#39966A" android:progressBackgroundTint="#DCECE2"/>
+                  </LinearLayout>
+                  <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:orientation="vertical" android:gravity="center_vertical" android:padding="7dp" android:id="@+id/wellness_card_sleep" android:background="@drawable/wellness_category_sleep">
+                    <TextView android:id="@+id/widget_sleep" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Sleep  0.0 / 10" android:textSize="11sp" android:textStyle="bold" android:textColor="#263A30"/>
+                    <ProgressBar android:id="@+id/widget_sleep_progress" style="?android:attr/progressBarStyleHorizontal" android:layout_width="match_parent" android:layout_height="5dp" android:layout_marginTop="6dp" android:max="100" android:progress="0" android:progressTint="#4B91C8" android:progressBackgroundTint="#DCEAF4"/>
+                  </LinearLayout>
+                  <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:orientation="vertical" android:gravity="center_vertical" android:padding="7dp" android:id="@+id/wellness_card_meditation" android:background="@drawable/wellness_category_meditation">
+                    <TextView android:id="@+id/widget_meditation" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Meditation  0.0 / 10" android:textSize="11sp" android:textStyle="bold" android:textColor="#263A30"/>
+                    <ProgressBar android:id="@+id/widget_meditation_progress" style="?android:attr/progressBarStyleHorizontal" android:layout_width="match_parent" android:layout_height="5dp" android:layout_marginTop="6dp" android:max="100" android:progress="0" android:progressTint="#8B79C7" android:progressBackgroundTint="#EAE6F4"/>
+                  </LinearLayout>
+                </LinearLayout>
+                <LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:orientation="vertical" android:paddingStart="7dp">
+                  <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:orientation="vertical" android:gravity="center_vertical" android:padding="7dp" android:id="@+id/wellness_card_journaling" android:background="@drawable/wellness_category_journaling">
+                    <TextView android:id="@+id/widget_journaling" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Journaling  0.0 / 10" android:textSize="11sp" android:textStyle="bold" android:textColor="#263A30"/>
+                    <ProgressBar android:id="@+id/widget_journaling_progress" style="?android:attr/progressBarStyleHorizontal" android:layout_width="match_parent" android:layout_height="5dp" android:layout_marginTop="6dp" android:max="100" android:progress="0" android:progressTint="#C58B45" android:progressBackgroundTint="#F3EADB"/>
+                  </LinearLayout>
+                  <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:orientation="vertical" android:gravity="center_vertical" android:padding="7dp" android:id="@+id/wellness_card_exercise" android:background="@drawable/wellness_category_exercise">
+                    <TextView android:id="@+id/widget_exercise" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Exercise  0.0 / 10" android:textSize="11sp" android:textStyle="bold" android:textColor="#263A30"/>
+                    <ProgressBar android:id="@+id/widget_exercise_progress" style="?android:attr/progressBarStyleHorizontal" android:layout_width="match_parent" android:layout_height="5dp" android:layout_marginTop="6dp" android:max="100" android:progress="0" android:progressTint="#39966A" android:progressBackgroundTint="#DCECE2"/>
+                  </LinearLayout>
+                  <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:orientation="vertical" android:gravity="center_vertical" android:padding="7dp" android:id="@+id/wellness_card_study" android:background="@drawable/wellness_category_study">
+                    <TextView android:id="@+id/widget_study" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Study  0.0 / 10" android:textSize="11sp" android:textStyle="bold" android:textColor="#263A30"/>
+                    <ProgressBar android:id="@+id/widget_study_progress" style="?android:attr/progressBarStyleHorizontal" android:layout_width="match_parent" android:layout_height="5dp" android:layout_marginTop="6dp" android:max="100" android:progress="0" android:progressTint="#4B91C8" android:progressBackgroundTint="#DCEAF4"/>
+                  </LinearLayout>
+                </LinearLayout>
               </LinearLayout>
             </LinearLayout>
-          </LinearLayout>
+          </FrameLayout>
           XML
           cat > android/app/src/main/res/drawable/meal_diary_widget_background.xml <<'XML'
           <?xml version="1.0" encoding="utf-8"?>
           <shape xmlns:android="http://schemas.android.com/apk/res/android"><solid android:color="#F5FAF6"/><corners android:radius="18dp"/><stroke android:width="1dp" android:color="#DCE9DF"/></shape>
           XML
+          cat > android/app/src/main/res/drawable/meal_diary_wellness_widget_background_black.xml <<'XML'
+          <?xml version="1.0" encoding="utf-8"?>
+          <shape xmlns:android="http://schemas.android.com/apk/res/android"><solid android:color="#17191B"/><corners android:radius="20dp"/><stroke android:width="1dp" android:color="#33383D"/></shape>
+          XML
+          for item in food sleep meditation journaling exercise study; do
+            case "$item" in
+              food|exercise) bg="#E7F3EB";;
+              sleep|study) bg="#E8F1F8";;
+              meditation) bg="#F0ECF8";;
+              journaling) bg="#F7F0E4";;
+            esac
+            cat > "android/app/src/main/res/drawable/wellness_category_${item}.xml" <<XML
+          <?xml version="1.0" encoding="utf-8"?>
+          <shape xmlns:android="http://schemas.android.com/apk/res/android"><solid android:color="$bg"/><corners android:radius="10dp"/></shape>
+          XML
+          done
+
           cat > android/app/src/main/res/xml/meal_diary_wellness_widget_info.xml <<'XML'
           <?xml version="1.0" encoding="utf-8"?>
-          <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android" android:minWidth="250dp" android:minHeight="150dp" android:targetCellWidth="4" android:targetCellHeight="2" android:updatePeriodMillis="1800000" android:initialLayout="@layout/meal_diary_wellness_widget" android:resizeMode="horizontal|vertical" android:widgetCategory="home_screen" android:description="@string/meal_diary_widget_description" />
+          <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android" android:minWidth="250dp" android:minHeight="150dp" android:targetCellWidth="4" android:targetCellHeight="2" android:updatePeriodMillis="1800000" android:initialLayout="@layout/meal_diary_wellness_widget" android:configure="com.varun.mealdiary.MealDiaryWellnessWidgetSettingsActivity" android:resizeMode="horizontal|vertical" android:widgetCategory="home_screen" android:description="@string/meal_diary_widget_description" />
           XML
           cat > android/app/src/main/res/values/meal_diary_widget_strings.xml <<'XML'
           <?xml version="1.0" encoding="utf-8"?><resources><string name="meal_diary_widget_description">Your six-category weekly wellness score and category breakdown</string></resources>
@@ -276,7 +417,7 @@ jobs:
           from pathlib import Path
           p=Path("android/app/src/main/AndroidManifest.xml"); s=p.read_text()
           if "MealDiaryWellnessWidgetProvider" not in s:
-            r = "\n              <receiver android:name='com.varun.mealdiary.MealDiaryWellnessWidgetProvider' android:exported='true'>\n                <intent-filter><action android:name='android.appwidget.action.APPWIDGET_UPDATE' /></intent-filter>\n                <meta-data android:name='android.appwidget.provider' android:resource='@xml/meal_diary_wellness_widget_info' />\n              </receiver>\n            " 
+            r = "\n              <receiver android:name='com.varun.mealdiary.MealDiaryWellnessWidgetProvider' android:exported='true'>\n                <intent-filter><action android:name='android.appwidget.action.APPWIDGET_UPDATE' /></intent-filter>\n                <meta-data android:name='android.appwidget.provider' android:resource='@xml/meal_diary_wellness_widget_info' />\n              </receiver>\n              <activity android:name='com.varun.mealdiary.MealDiaryWellnessWidgetSettingsActivity' android:exported='true' />\n            " 
             if "</application>" not in s: raise SystemExit("Application tag missing")
             s=s.replace("</application>",r+"</application>",1); p.write_text(s)
           if "MealDiaryWellnessWidgetProvider" not in p.read_text(): raise SystemExit("Widget receiver not installed")
@@ -656,9 +797,10 @@ jobs:
           fi
           echo "SUCCESS: Compiled APK declares CAMERA permission."
           "$AAPT" dump xmltree "$APK" AndroidManifest.xml | grep -q "MealDiaryWellnessWidgetProvider"
+          "$AAPT" dump xmltree "$APK" AndroidManifest.xml | grep -q "MealDiaryWellnessWidgetSettingsActivity"
           "$AAPT" dump xmltree "$APK" AndroidManifest.xml | grep -q "MealDiaryActivityWidgetProvider"
           "$AAPT" dump xmltree "$APK" AndroidManifest.xml | grep -q "MealDiaryActivityWidgetSettingsActivity"
-          echo "SUCCESS: Compiled APK contains both widgets and Daily Activity widget settings."
+          echo "SUCCESS: Compiled APK contains both widgets and settings for both widgets."
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
