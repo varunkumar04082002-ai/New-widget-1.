@@ -332,9 +332,16 @@ jobs:
               }
             }
             private static void applyBackground(Context c,RemoteViews v,int id){
-              boolean opaque=c.getSharedPreferences("meal_diary_activity_widget_settings",Context.MODE_PRIVATE).getBoolean("opaque_"+id,true);
-              if(opaque)v.setInt(R.id.activity_widget_root,"setBackgroundResource",R.drawable.meal_diary_activity_widget_background);
-              else v.setInt(R.id.activity_widget_root,"setBackgroundColor",android.graphics.Color.TRANSPARENT);
+              SharedPreferences p=c.getSharedPreferences("meal_diary_activity_widget_settings",Context.MODE_PRIVATE);
+              int opacity=p.getInt("opacity_"+id,p.getBoolean("opaque_"+id,true)?100:0);
+              int color=p.getInt("color_"+id,0);
+              boolean matchDark=p.getBoolean("match_dark_"+id,false);
+              if(matchDark){
+                int night=c.getResources().getConfiguration().uiMode & android.content.res.Configuration.UI_MODE_NIGHT_MASK;
+                color=night==android.content.res.Configuration.UI_MODE_NIGHT_YES?1:0;
+              }
+              v.setImageViewResource(R.id.activity_widget_background_layer,color==1?R.drawable.meal_diary_activity_widget_background_black:R.drawable.meal_diary_activity_widget_background);
+              v.setFloat(R.id.activity_widget_background_layer,"setAlpha",Math.max(0f,Math.min(100,opacity))/100f);
             }
             private static void row(RemoteViews v,JSONObject d,String key,int textId,int barId,int target,String color){
               int mins=Math.max(0,d.optInt(key,0));
@@ -356,30 +363,62 @@ jobs:
           import android.appwidget.AppWidgetManager;
           import android.content.Intent;
           import android.content.SharedPreferences;
+          import android.content.res.Configuration;
           import android.graphics.Color;
+          import android.graphics.drawable.GradientDrawable;
           import android.os.Bundle;
           import android.view.Gravity;
+          import android.view.View;
           import android.view.ViewGroup;
           import android.widget.Button;
           import android.widget.LinearLayout;
+          import android.widget.RadioButton;
+          import android.widget.RadioGroup;
+          import android.widget.SeekBar;
           import android.widget.Switch;
           import android.widget.TextView;
           public class MealDiaryActivityWidgetSettingsActivity extends Activity {
-            private int widgetId;
+            private int widgetId,selectedColor,selectedOpacity;
+            private boolean matchDark;
+            private SharedPreferences prefs;
+            private LinearLayout preview;
+            private TextView opacityValue;
+            private RadioButton white,black;
+            private Switch darkSwitch;
+            private int dp(float n){return (int)(n*getResources().getDisplayMetrics().density+0.5f);}
+            private TextView label(String value,int size,int color){TextView t=new TextView(this);t.setText(value);t.setTextSize(size);t.setTextColor(color);return t;}
+            private GradientDrawable shape(int color,int alpha){GradientDrawable d=new GradientDrawable();d.setColor((Math.max(0,Math.min(100,alpha))*255/100<<24)|(color&0x00ffffff));d.setCornerRadius(dp(22));d.setStroke(dp(1),color==Color.BLACK?0x33444444:0xFFE2EAE3);return d;}
+            private int resolvedColor(){if(matchDark)return (getResources().getConfiguration().uiMode&Configuration.UI_MODE_NIGHT_MASK)==Configuration.UI_MODE_NIGHT_YES?Color.BLACK:Color.WHITE;return selectedColor==1?Color.BLACK:Color.WHITE;}
+            private void refreshPreview(){int c=resolvedColor();preview.setBackground(shape(c,selectedOpacity));for(int i=0;i<preview.getChildCount();i++){View v=preview.getChildAt(i);if(v instanceof TextView)((TextView)v).setTextColor(c==Color.BLACK?Color.WHITE:Color.rgb(37,45,42));}opacityValue.setText(selectedOpacity+"%");}
             @Override public void onCreate(Bundle state){
               super.onCreate(state);
               widgetId=getIntent().getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID,AppWidgetManager.INVALID_APPWIDGET_ID);
               if(widgetId==AppWidgetManager.INVALID_APPWIDGET_ID){finish();return;}
-              SharedPreferences prefs=getSharedPreferences("meal_diary_activity_widget_settings",MODE_PRIVATE);
-              boolean current=prefs.getBoolean("opaque_"+widgetId,true);
-              LinearLayout root=new LinearLayout(this);root.setOrientation(LinearLayout.VERTICAL);root.setPadding(24,24,24,24);root.setBackgroundColor(Color.WHITE);
-              TextView title=new TextView(this);title.setText("Daily Activity widget settings");title.setTextSize(20);title.setTextColor(Color.rgb(35,45,40));title.setPadding(0,0,0,18);root.addView(title);
-              TextView description=new TextView(this);description.setText("Choose how the widget background appears on your home screen.");description.setTextSize(14);description.setTextColor(Color.DKGRAY);description.setPadding(0,0,0,18);root.addView(description);
-              Switch opaque=new Switch(this);opaque.setText("Opaque background");opaque.setTextSize(16);opaque.setTextColor(Color.BLACK);opaque.setChecked(current);root.addView(opaque,new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,ViewGroup.LayoutParams.WRAP_CONTENT));
-              TextView hint=new TextView(this);hint.setText("On: soft solid background   •   Off: transparent background");hint.setTextSize(12);hint.setTextColor(Color.GRAY);hint.setPadding(0,8,0,20);root.addView(hint);
-              Button save=new Button(this);save.setText("Save settings");root.addView(save,new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,ViewGroup.LayoutParams.WRAP_CONTENT));
-              save.setOnClickListener(view->{prefs.edit().putBoolean("opaque_"+widgetId,opaque.isChecked()).apply();MealDiaryActivityWidgetProvider.updateAll(this);Intent result=new Intent();result.putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID,widgetId);setResult(RESULT_OK,result);finish();});
-              setContentView(root);
+              prefs=getSharedPreferences("meal_diary_activity_widget_settings",MODE_PRIVATE);
+              selectedColor=prefs.getInt("color_"+widgetId,0);
+              selectedOpacity=prefs.getInt("opacity_"+widgetId,prefs.getBoolean("opaque_"+widgetId,true)?100:0);
+              matchDark=prefs.getBoolean("match_dark_"+widgetId,false);
+              LinearLayout page=new LinearLayout(this);page.setOrientation(LinearLayout.VERTICAL);page.setPadding(dp(22),dp(26),dp(22),dp(18));page.setBackgroundColor(Color.rgb(12,14,17));
+              TextView title=label("Widget settings",22,Color.WHITE);title.setTypeface(null,1);page.addView(title,new LinearLayout.LayoutParams(-1,dp(54)));
+              preview=new LinearLayout(this);preview.setOrientation(LinearLayout.VERTICAL);preview.setGravity(Gravity.CENTER);preview.setPadding(dp(18),dp(18),dp(18),dp(18));
+              TextView head=label("DAILY ACTIVITY                                      TODAY",12,Color.DKGRAY);head.setTypeface(null,1);preview.addView(head);
+              TextView rows=label("\n◉   Meditation                         0 min / 40 min\n\n▤   Study                                      0 min / 2 hr\n\n⌁   Exercise                              0 min / 30 min\n\n▧   Journaling                           0 min / 20 min\n",14,Color.DKGRAY);rows.setTypeface(null,1);preview.addView(rows);
+              LinearLayout.LayoutParams pp=new LinearLayout.LayoutParams(-1,dp(220));pp.setMargins(0,dp(14),0,dp(20));page.addView(preview,pp);
+              LinearLayout location=new LinearLayout(this);location.setOrientation(LinearLayout.VERTICAL);location.setPadding(dp(18),dp(15),dp(18),dp(15));location.setBackground(shape(Color.rgb(38,40,43),100));TextView locationText=label("Daily Activity widget",16,Color.WHITE);locationText.setTypeface(null,1);location.addView(locationText);LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,-2);lp.setMargins(0,0,0,dp(18));page.addView(location,lp);
+              TextView bgTitle=label("Background colour",14,0xFFB9BEC5);bgTitle.setTypeface(null,1);page.addView(bgTitle,new LinearLayout.LayoutParams(-1,dp(38)));
+              RadioGroup group=new RadioGroup(this);group.setOrientation(RadioGroup.VERTICAL);group.setPadding(dp(12),dp(4),dp(12),dp(4));group.setBackground(shape(Color.rgb(38,40,43),100));
+              white=new RadioButton(this);white.setText("White");white.setTextColor(Color.WHITE);white.setTextSize(16);white.setId(View.generateViewId());group.addView(white);
+              black=new RadioButton(this);black.setText("Black");black.setTextColor(Color.WHITE);black.setTextSize(16);black.setId(View.generateViewId());group.addView(black);group.check(selectedColor==1?black.getId():white.getId());
+              LinearLayout.LayoutParams gp=new LinearLayout.LayoutParams(-1,-2);gp.setMargins(0,0,0,dp(16));page.addView(group,gp);
+              LinearLayout opacityRow=new LinearLayout(this);opacityRow.setGravity(Gravity.CENTER_VERTICAL);TextView op=label("Opacity",15,Color.WHITE);op.setTypeface(null,1);opacityRow.addView(op,new LinearLayout.LayoutParams(0,-2,1));opacityValue=label(selectedOpacity+"%",15,Color.WHITE);opacityRow.addView(opacityValue);page.addView(opacityRow);
+              SeekBar seek=new SeekBar(this);seek.setMax(100);seek.setProgress(selectedOpacity);page.addView(seek,new LinearLayout.LayoutParams(-1,dp(42)));
+              darkSwitch=new Switch(this);darkSwitch.setText("Match with Dark mode");darkSwitch.setTextColor(Color.WHITE);darkSwitch.setTextSize(15);darkSwitch.setChecked(matchDark);LinearLayout.LayoutParams sp=new LinearLayout.LayoutParams(-1,dp(58));sp.setMargins(0,dp(12),0,dp(8));page.addView(darkSwitch,sp);
+              LinearLayout actions=new LinearLayout(this);actions.setGravity(Gravity.CENTER);Button cancel=new Button(this);cancel.setText("Cancel");Button save=new Button(this);save.setText("Save");actions.addView(cancel,new LinearLayout.LayoutParams(0,dp(52),1));actions.addView(save,new LinearLayout.LayoutParams(0,dp(52),1));page.addView(actions,new LinearLayout.LayoutParams(-1,dp(58)));
+              group.setOnCheckedChangeListener((g,id)->{selectedColor=id==black.getId()?1:0;refreshPreview();});seek.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener(){public void onProgressChanged(SeekBar b,int value,boolean user){selectedOpacity=value;refreshPreview();}public void onStartTrackingTouch(SeekBar b){}public void onStopTrackingTouch(SeekBar b){}});
+              darkSwitch.setOnCheckedChangeListener((b,checked)->{matchDark=checked;white.setEnabled(!checked);black.setEnabled(!checked);refreshPreview();});
+              cancel.setOnClickListener(v->finish());
+              save.setOnClickListener(v->{prefs.edit().putInt("color_"+widgetId,selectedColor).putInt("opacity_"+widgetId,selectedOpacity).putBoolean("match_dark_"+widgetId,matchDark).putBoolean("opaque_"+widgetId,selectedOpacity>0).apply();MealDiaryActivityWidgetProvider.updateAll(this);Intent result=new Intent();result.putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID,widgetId);setResult(RESULT_OK,result);finish();});
+              setContentView(page);refreshPreview();
             }
           }
           JAVA
@@ -421,11 +460,14 @@ jobs:
 
           cat > android/app/src/main/res/layout/meal_diary_activity_widget.xml <<'XML'
           <?xml version="1.0" encoding="utf-8"?>
-          <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+          <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
             android:id="@+id/activity_widget_root"
-            android:layout_width="match_parent" android:layout_height="match_parent"
-            android:orientation="vertical" android:padding="12dp"
-            android:background="@drawable/meal_diary_activity_widget_background">
+            android:layout_width="match_parent" android:layout_height="match_parent">
+            <ImageView android:id="@+id/activity_widget_background_layer" android:layout_width="match_parent"
+              android:layout_height="match_parent" android:src="@drawable/meal_diary_activity_widget_background"
+              android:scaleType="fitXY" android:contentDescription="Widget background"/>
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+              android:orientation="vertical" android:padding="10dp">
             <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
               android:orientation="horizontal" android:gravity="center_vertical">
               <TextView android:layout_width="0dp" android:layout_height="wrap_content"
@@ -519,7 +561,8 @@ jobs:
             <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
               android:text="TODAY'S RECORDED TIME" android:textSize="9sp"
               android:textStyle="bold" android:letterSpacing="0.06" android:textColor="#89948D" android:paddingTop="4dp"/>
-          </LinearLayout>
+            </LinearLayout>
+          </FrameLayout>
           XML
 
           cat > android/app/src/main/res/drawable/meal_diary_activity_widget_background.xml <<'XML'
@@ -530,11 +573,19 @@ jobs:
           </shape>
           XML
 
+          cat > android/app/src/main/res/drawable/meal_diary_activity_widget_background_black.xml <<'XML'
+          <?xml version="1.0" encoding="utf-8"?>
+          <shape xmlns:android="http://schemas.android.com/apk/res/android">
+            <solid android:color="#17191B"/><corners android:radius="20dp"/>
+            <stroke android:width="1dp" android:color="#33383D"/>
+          </shape>
+          XML
+
           cat > android/app/src/main/res/xml/meal_diary_activity_widget_info.xml <<'XML'
           <?xml version="1.0" encoding="utf-8"?>
           <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
-            android:minWidth="250dp" android:minHeight="190dp"
-            android:targetCellWidth="4" android:targetCellHeight="3"
+            android:minWidth="250dp" android:minHeight="180dp"
+            android:targetCellWidth="4" android:targetCellHeight="2"
             android:updatePeriodMillis="1800000"
             android:initialLayout="@layout/meal_diary_activity_widget"
             android:configure="com.varun.mealdiary.MealDiaryActivityWidgetSettingsActivity"
