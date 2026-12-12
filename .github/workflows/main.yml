@@ -811,7 +811,11 @@ jobs:
           import android.content.SharedPreferences;
           import android.content.pm.ApplicationInfo;
           import android.content.pm.PackageManager;
+          import android.provider.Settings;
           import android.view.accessibility.AccessibilityManager;
+          import java.util.Collections;
+          import java.util.Comparator;
+          import java.util.List;
           import android.accessibilityservice.AccessibilityServiceInfo;
           import android.webkit.JavascriptInterface;
           import org.json.JSONArray;
@@ -928,6 +932,7 @@ jobs:
           import android.content.SharedPreferences;
           import android.view.accessibility.AccessibilityEvent;
           import org.json.JSONArray;
+          import java.util.Calendar;
 
           public class MealDiaryBlockerService extends AccessibilityService {
             private String lastBlockedPackage = "";
@@ -1097,13 +1102,19 @@ jobs:
           # Add the native JavaScript bridge without altering the existing backup/widget bridge.
           python3 - <<'PY'
           from pathlib import Path
+          import re
           p = Path("android/app/src/main/java/com/varun/mealdiary/MainActivity.java")
           s = p.read_text(encoding="utf-8")
-          anchor = '              getBridge().getWebView().addJavascriptInterface(\n                new MealDiaryNativeBridge(), "MealDiaryNative");'
-          if anchor not in s: raise SystemExit("Could not locate existing MainActivity bridge registration.")
-          addition = anchor + '\n              getBridge().getWebView().addJavascriptInterface(\n                new MealDiaryBlockerBridge(this), "MealDiaryBlocker");'
           if '"MealDiaryBlocker"' not in s:
-            s = s.replace(anchor, addition, 1)
+            pattern = re.compile(
+              r'getBridge\(\)\.getWebView\(\)\.addJavascriptInterface\(\s*'
+              r'new\s+MealDiaryNativeBridge\(\)\s*,\s*"MealDiaryNative"\s*\);'
+            )
+            match = pattern.search(s)
+            if not match:
+              raise SystemExit("Could not locate MealDiaryNative bridge registration in generated MainActivity.java.")
+            addition = match.group(0) + '\n              getBridge().getWebView().addJavascriptInterface(\n                new MealDiaryBlockerBridge(this), "MealDiaryBlocker");'
+            s = s[:match.start()] + addition + s[match.end():]
             p.write_text(s, encoding="utf-8")
           print("App blocker JavaScript bridge registered.")
           PY
