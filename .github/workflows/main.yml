@@ -79,6 +79,30 @@ jobs:
           print("Verified: Android CAMERA permission is present in source manifest.")
           PY
 
+      - name: Add Android Usage Access permission
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+
+          manifest = Path("android/app/src/main/AndroidManifest.xml")
+          if not manifest.exists():
+              raise SystemExit("AndroidManifest.xml is missing; cannot add Usage Access permission.")
+
+          content = manifest.read_text(encoding="utf-8")
+          permission = '    <uses-permission android:name="android.permission.PACKAGE_USAGE_STATS" />'
+          if 'android.permission.PACKAGE_USAGE_STATS' not in content:
+              marker = '<application'
+              if marker not in content:
+                  raise SystemExit("Could not find the application tag; Usage Access permission was not inserted.")
+              content = content.replace(marker, permission + "\n\n    " + marker, 1)
+              manifest.write_text(content, encoding="utf-8")
+
+          verified = manifest.read_text(encoding="utf-8")
+          if 'android.permission.PACKAGE_USAGE_STATS' not in verified:
+              raise SystemExit("Usage Access permission verification failed.")
+          print("Verified: PACKAGE_USAGE_STATS is declared. The user must still enable Usage Access in Android settings.")
+          PY
+
       - name: Fix Kotlin dependency conflicts
         run: |
           cat >> android/build.gradle <<'GRADLE'
@@ -101,18 +125,35 @@ jobs:
           cat > android/app/src/main/java/com/varun/mealdiary/MainActivity.java <<'JAVA'
           package com.varun.mealdiary;
 
+          import android.app.AppOpsManager;
+          import android.app.usage.UsageStats;
+          import android.app.usage.UsageStatsManager;
           import android.content.ContentValues;
+          import android.content.Intent;
           import android.net.Uri;
           import android.os.Build;
           import android.os.Bundle;
           import android.os.Environment;
+          import android.os.Process;
           import android.provider.MediaStore;
+          import android.provider.Settings;
           import android.util.Base64;
           import android.webkit.JavascriptInterface;
           import com.getcapacitor.BridgeActivity;
+          import org.json.JSONArray;
+          import org.json.JSONObject;
           import java.io.File;
           import java.io.FileOutputStream;
           import java.io.OutputStream;
+          import java.text.SimpleDateFormat;
+          import java.util.ArrayList;
+          import java.util.Calendar;
+          import java.util.Collections;
+          import java.util.Comparator;
+          import java.util.HashMap;
+          import java.util.List;
+          import java.util.Locale;
+          import java.util.Map;
 
           public class MainActivity extends BridgeActivity {
             @Override
@@ -139,6 +180,143 @@ jobs:
                   getSharedPreferences("meal_diary_activity_widget", MODE_PRIVATE).edit().putString("snapshot", json).apply();
                   MealDiaryActivityWidgetProvider.updateAll(getApplicationContext());
                 } catch (Exception ignored) {}
+              }
+
+              @JavascriptInterface
+              public boolean hasUsageAccess() {
+                try {
+                  AppOpsManager appOps = (AppOpsManager)getSystemService(APP_OPS_SERVICE);
+                  if (appOps == null) return false;
+                  int mode = appOps.checkOpNoThrow(
+                    AppOpsManager.OPSTR_GET_USAGE_STATS, Process.myUid(), getPackageName());
+                  return mode == AppOpsManager.MODE_ALLOWED;
+                } catch (Exception ignored) {
+                  return false;
+                }
+              }
+
+              @JavascriptInterface
+              public boolean openUsageAccessSettings() {
+                try {
+                  final Intent intent = new Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS);
+                  intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                  runOnUiThread(new Runnable() {
+                    @Override public void run() {
+                      try { startActivity(intent); } catch (Exception ignored) {}
+                    }
+                  });
+                  return true;
+                } catch (Exception ignored) {
+                  return false;
+                }
+              }
+
+              private Map<String, UsageStats> queryUsage(long start, long end) {
+                UsageStatsManager manager = (UsageStatsManager)getSystemService(USAGE_STATS_SERVICE);
+                if (manager == null || end <= start) return new HashMap<String, UsageStats>();
+                Map<String, UsageStats> result = manager.queryAndAggregateUsageStats(start, end);
+                return result == null ? new HashMap<String, UsageStats>() : result;
+              }
+
+              private long totalUsage(Map<String, UsageStats> stats) {
+                long total = 0L;
+                for (UsageStats item : stats.values()) {
+                  if (item != null) total += Math.max(0L, item.getTotalTimeInForeground());
+                }
+                return total;
+              }
+
+              private String appLabel(String packageName) {
+                try {
+                  android.content.pm.ApplicationInfo info = getPackageManager().getApplicationInfo(packageName, 0);
+                  CharSequence label = getPackageManager().getApplicationLabel(info);
+                  if (label != null && label.length() > 0) return label.toString();
+                } catch (Exception ignored) {}
+                return packageName;
+              }
+
+              private JSONArray appsJson(Map<String, Long> totals) throws Exception {
+                List<Map.Entry<String, Long>> entries = new ArrayList<Map.Entry<String, Long>>();
+                for (Map.Entry<String, Long> entry : totals.entrySet()) {
+                  if (entry.getValue() != null && entry.getValue().longValue() > 0L) entries.add(entry);
+                }
+                Collections.sort(entries, new Comparator<Map.Entry<String, Long>>() {
+                  @Override public int compare(Map.Entry<String, Long> a, Map.Entry<String, Long> b) {
+                    return Long.compare(b.getValue().longValue(), a.getValue().longValue());
+                  }
+                });
+                JSONArray array = new JSONArray();
+                int count = 0;
+                for (Map.Entry<String, Long> entry : entries) {
+                  if (count++ >= 30) break;
+                  JSONObject app = new JSONObject();
+                  app.put("packageName", entry.getKey());
+                  app.put("label", appLabel(entry.getKey()));
+                  app.put("usageMs", entry.getValue().longValue());
+                  array.put(app);
+                }
+                return array;
+              }
+
+              private void mergeAppTotals(Map<String, Long> destination, Map<String, UsageStats> source) {
+                for (Map.Entry<String, UsageStats> entry : source.entrySet()) {
+                  UsageStats value = entry.getValue();
+                  if (value == null) continue;
+                  long used = Math.max(0L, value.getTotalTimeInForeground());
+                  if (used <= 0L) continue;
+                  Long previous = destination.get(entry.getKey());
+                  destination.put(entry.getKey(), Long.valueOf((previous == null ? 0L : previous.longValue()) + used));
+                }
+              }
+
+              @JavascriptInterface
+              public String getUsageStatsJson() {
+                JSONObject result = new JSONObject();
+                try {
+                  if (!hasUsageAccess()) {
+                    result.put("permission", false);
+                    return result.toString();
+                  }
+
+                  Calendar today = Calendar.getInstance();
+                  today.set(Calendar.HOUR_OF_DAY, 0);
+                  today.set(Calendar.MINUTE, 0);
+                  today.set(Calendar.SECOND, 0);
+                  today.set(Calendar.MILLISECOND, 0);
+                  long todayStart = today.getTimeInMillis();
+                  long now = System.currentTimeMillis();
+
+                  Map<String, UsageStats> todayStats = queryUsage(todayStart, now);
+                  result.put("permission", true);
+                  result.put("todayTotalMs", totalUsage(todayStats));
+
+                  Map<String, Long> todayTotals = new HashMap<String, Long>();
+                  mergeAppTotals(todayTotals, todayStats);
+                  result.put("todayApps", appsJson(todayTotals));
+
+                  JSONArray days = new JSONArray();
+                  Map<String, Long> weekTotals = new HashMap<String, Long>();
+                  SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd", Locale.US);
+                  for (int offset = 6; offset >= 0; offset--) {
+                    Calendar day = (Calendar)today.clone();
+                    day.add(Calendar.DAY_OF_YEAR, -offset);
+                    long start = day.getTimeInMillis();
+                    Calendar nextDay = (Calendar)day.clone();
+                    nextDay.add(Calendar.DAY_OF_YEAR, 1);
+                    long end = Math.min(now, nextDay.getTimeInMillis());
+                    Map<String, UsageStats> dayStats = queryUsage(start, end);
+                    JSONObject dayItem = new JSONObject();
+                    dayItem.put("date", dateFormat.format(day.getTime()));
+                    dayItem.put("totalMs", totalUsage(dayStats));
+                    days.put(dayItem);
+                    mergeAppTotals(weekTotals, dayStats);
+                  }
+                  result.put("days", days);
+                  result.put("weekApps", appsJson(weekTotals));
+                } catch (Exception e) {
+                  try { result.put("permission", hasUsageAccess()); result.put("error", true); } catch (Exception ignored) {}
+                }
+                return result.toString();
               }
 
               @JavascriptInterface
@@ -813,7 +991,11 @@ jobs:
             echo "ERROR: The compiled APK does not declare CAMERA permission."
             exit 1
           fi
-          echo "SUCCESS: Compiled APK declares CAMERA permission."
+          if ! grep -q "android.permission.PACKAGE_USAGE_STATS" /tmp/apk-permissions.txt; then
+            echo "ERROR: The compiled APK does not declare PACKAGE_USAGE_STATS permission."
+            exit 1
+          fi
+          echo "SUCCESS: Compiled APK declares CAMERA and PACKAGE_USAGE_STATS permissions."
           "$AAPT" dump xmltree "$APK" AndroidManifest.xml | grep -q "MealDiaryWellnessWidgetProvider"
           "$AAPT" dump xmltree "$APK" AndroidManifest.xml | grep -q "MealDiaryWellnessWidgetSettingsActivity"
           "$AAPT" dump xmltree "$APK" AndroidManifest.xml | grep -q "MealDiaryActivityWidgetProvider"
