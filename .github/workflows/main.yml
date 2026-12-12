@@ -854,6 +854,11 @@ jobs:
             }
 
             @JavascriptInterface
+            public String getBlockedAppsJson() {
+              return prefs().getString("blocked_packages", "[]");
+            }
+
+            @JavascriptInterface
             public boolean saveBlockedApps(String packagesJson) {
               try {
                 if (packagesJson == null || packagesJson.length() > 50000) return false;
