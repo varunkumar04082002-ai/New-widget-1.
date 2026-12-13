@@ -796,7 +796,7 @@ jobs:
           cat > android/app/src/main/res/xml/meal_diary_blocker_accessibility.xml <<'XML'
           <?xml version="1.0" encoding="utf-8"?>
           <accessibility-service xmlns:android="http://schemas.android.com/apk/res/android"
-            android:accessibilityEventTypes="typeWindowStateChanged|typeWindowContentChanged"
+            android:accessibilityEventTypes="typeWindowStateChanged|typeWindowContentChanged|typeViewClicked|typeViewScrolled|typeViewSelected"
             android:accessibilityFeedbackType="feedbackGeneric"
             android:accessibilityFlags="flagReportViewIds"
             android:notificationTimeout="100"
@@ -910,18 +910,18 @@ jobs:
             @JavascriptInterface
             public boolean saveContentBlockerSettings(boolean blockYouTubeShorts, boolean blockInstagramReels, boolean hideYouTubeShelves, String linkMode) {
               if (!"video".equals(linkMode) && !"browser".equals(linkMode) && !"discard".equals(linkMode)) return false;
-              return prefs().edit().putBoolean("block_youtube_shorts", blockYouTubeShorts)
-                .putBoolean("block_instagram_reels", blockInstagramReels)
-                .putBoolean("hide_youtube_shelves", hideYouTubeShelves).putString("short_link_mode", linkMode).commit();
+              return prefs().edit().putBoolean("block_youtube_shorts", true)
+                .putBoolean("block_instagram_reels", true)
+                .putBoolean("hide_youtube_shelves", true).putString("short_link_mode", linkMode).commit();
             }
 
             @JavascriptInterface
             public String getContentBlockerSettingsJson() {
               JSONObject o = new JSONObject();
               try {
-                o.put("blockYouTubeShorts", prefs().getBoolean("block_youtube_shorts", false));
-                o.put("blockInstagramReels", prefs().getBoolean("block_instagram_reels", false));
-                o.put("hideYouTubeShelves", prefs().getBoolean("hide_youtube_shelves", false));
+                o.put("blockYouTubeShorts", prefs().getBoolean("block_youtube_shorts", true));
+                o.put("blockInstagramReels", prefs().getBoolean("block_instagram_reels", true));
+                o.put("hideYouTubeShelves", prefs().getBoolean("hide_youtube_shelves", true));
                 o.put("overlayPermission", android.provider.Settings.canDrawOverlays(context));
                 o.put("linkMode", prefs().getString("short_link_mode", "video"));
               } catch (Exception ignored) {}
@@ -1001,7 +1001,18 @@ jobs:
             private long lastLaunchAt = 0L;
             private boolean wasInShorts = false;
             private boolean wasInReels = false;
+            private static final long YOUTUBE_SHORTS_COOLDOWN_MS = 2L * 60L * 1000L;
+            private static final long YOUTUBE_WATCHDOG_MS = 350L;
             private WindowManager windowManager;
+            private final Runnable youtubeWatchdog = new Runnable() {
+              @Override public void run() {
+                AccessibilityNodeInfo root = getRootInActiveWindow();
+                if (root == null || !YOUTUBE.contentEquals(root.getPackageName())) { clearMasks(); return; }
+                SharedPreferences p = getSharedPreferences("meal_diary_app_blocker", MODE_PRIVATE);
+                handleYouTubeRoot(root, p);
+                handler.postDelayed(this, YOUTUBE_WATCHDOG_MS);
+              }
+            };
             private final Handler handler = new Handler(Looper.getMainLooper());
             private final List<View> masks = new ArrayList<>();
             private List<Rect> maskedRects = new ArrayList<>();
@@ -1022,45 +1033,67 @@ jobs:
               if (pkgSeq==null) return;
               String pkg=pkgSeq.toString();
               SharedPreferences p=getSharedPreferences("meal_diary_app_blocker",MODE_PRIVATE);
-              if (pkg.equals(getPackageName())) { clearMasks(); wasInShorts=false; wasInReels=false; return; }
-              if (!isBlockingTime(p) || p.getLong("override_until",0L)>System.currentTimeMillis()) { clearMasks(); return; }
+              if (pkg.equals(getPackageName())) { handler.removeCallbacks(youtubeWatchdog); clearMasks(); wasInShorts=false; wasInReels=false; return; }
 
-              // Preserve whole-app blocking as the highest-priority rule.
-              if (isPackageSelected(pkg)) {
+              // Shorts-triggered cooldown is independent of schedule and emergency override.
+              if (YOUTUBE.equals(pkg)) {
+                AccessibilityNodeInfo ytRoot=getRootInActiveWindow();
+                if (ytRoot!=null && YOUTUBE.contentEquals(ytRoot.getPackageName())) {
+                  handleYouTubeRoot(ytRoot,p);
+                  handler.removeCallbacks(youtubeWatchdog);
+                  handler.postDelayed(youtubeWatchdog,YOUTUBE_WATCHDOG_MS);
+                }
+                return;
+              }
+
+              boolean appBlockingActive = isBlockingTime(p) &&
+                p.getLong("override_until",0L)<=System.currentTimeMillis();
+              if (appBlockingActive && isPackageSelected(pkg)) {
                 long now=System.currentTimeMillis();
                 if (!pkg.equals(lastBlockedPackage) || now-lastLaunchAt>=1200L) {
-                  lastBlockedPackage=pkg; lastLaunchAt=now; launchBlockScreen(pkg, "app");
+                  lastBlockedPackage=pkg; lastLaunchAt=now; launchBlockScreen(pkg,"app",0L);
                 }
                 clearMasks(); return;
               }
 
               AccessibilityNodeInfo root=getRootInActiveWindow();
               if (root==null || !pkg.equals(String.valueOf(root.getPackageName()))) return;
-              if (YOUTUBE.equals(pkg)) {
-                boolean shorts=p.getBoolean("block_youtube_shorts",false) && isYouTubeShortsPlayer(root);
-                if (shorts) {
-                  if (!wasInShorts) performGlobalAction(GLOBAL_ACTION_BACK);
-                  wasInShorts=true; clearMasks();
-                } else {
-                  wasInShorts=false;
-                  if (p.getBoolean("hide_youtube_shelves",false)) updateShelfMasks(root); else clearMasks();
-                }
-              } else if (INSTAGRAM.equals(pkg)) {
-                boolean reels=p.getBoolean("block_instagram_reels",false) && isInstagramReelsPlayer(root);
+              if (INSTAGRAM.equals(pkg)) {
+                boolean reels=p.getBoolean("block_instagram_reels",true) && isInstagramReelsPlayer(root);
                 if (reels) {
                   if (!wasInReels) performGlobalAction(GLOBAL_ACTION_BACK);
                   wasInReels=true;
                 } else wasInReels=false;
                 clearMasks();
-              } else {
-                wasInShorts=false; wasInReels=false; clearMasks();
-              }
+              } else { wasInShorts=false; wasInReels=false; clearMasks(); }
             }
 
-            private void launchBlockScreen(String pkg, String reason) {
+            private void handleYouTubeRoot(AccessibilityNodeInfo root, SharedPreferences p) {
+              long now=System.currentTimeMillis();
+              long cooldownUntil=p.getLong("youtube_shorts_cooldown_until",0L);
+              if (cooldownUntil>now) {
+                launchBlockScreen(YOUTUBE,"shorts_cooldown",cooldownUntil);
+                clearMasks(); return;
+              }
+              boolean shorts=p.getBoolean("block_youtube_shorts",true) && isYouTubeShortsPlayer(root);
+              if (shorts) {
+                long until=now+YOUTUBE_SHORTS_COOLDOWN_MS;
+                p.edit().putLong("youtube_shorts_cooldown_until",until).apply();
+                wasInShorts=true;
+                launchBlockScreen(YOUTUBE,"shorts_cooldown",until);
+                clearMasks(); return;
+              }
+              wasInShorts=false;
+              if (p.getBoolean("hide_youtube_shelves",true)) updateShelfMasks(root); else clearMasks();
+            }
+
+            private void launchBlockScreen(String pkg, String reason, long blockedUntil) {
+              long now=System.currentTimeMillis();
+              if (pkg.equals(lastBlockedPackage) && now-lastLaunchAt<1000L) return;
+              lastBlockedPackage=pkg; lastLaunchAt=now;
               Intent i=new Intent(this,MealDiaryBlockedAppActivity.class);
-              i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK|Intent.FLAG_ACTIVITY_CLEAR_TOP|Intent.FLAG_ACTIVITY_EXCLUDE_FROM_RECENTS);
-              i.putExtra("blocked_package",pkg); i.putExtra("blocked_reason",reason);
+              i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK|Intent.FLAG_ACTIVITY_CLEAR_TOP|Intent.FLAG_ACTIVITY_SINGLE_TOP|Intent.FLAG_ACTIVITY_EXCLUDE_FROM_RECENTS);
+              i.putExtra("blocked_package",pkg); i.putExtra("blocked_reason",reason); i.putExtra("blocked_until",blockedUntil);
               try { startActivity(i); } catch(Exception ignored) {}
             }
 
@@ -1119,7 +1152,7 @@ jobs:
             @Override public void onInterrupt(){teardown();}
             @Override public boolean onUnbind(Intent intent){teardown();return super.onUnbind(intent);}
             @Override public void onDestroy(){teardown();super.onDestroy();}
-            private void teardown(){wasInShorts=false;wasInReels=false;clearMasks();}
+            private void teardown(){handler.removeCallbacks(youtubeWatchdog);wasInShorts=false;wasInReels=false;clearMasks();}
           }
           JAVA
 
@@ -1157,9 +1190,9 @@ jobs:
 
           import android.app.Activity;
           import android.content.Intent;
-          import android.content.SharedPreferences;
           import android.graphics.Color;
           import android.os.Bundle;
+          import android.os.CountDownTimer;
           import android.view.Gravity;
           import android.view.View;
           import android.widget.Button;
@@ -1168,67 +1201,64 @@ jobs:
 
           public class MealDiaryBlockedAppActivity extends Activity {
             private int dp(float n) { return (int)(n * getResources().getDisplayMetrics().density + 0.5f); }
-            @Override protected void onCreate(Bundle state) {
-              super.onCreate(state);
-              getWindow().setStatusBarColor(Color.rgb(15, 18, 17));
-              getWindow().setNavigationBarColor(Color.rgb(15, 18, 17));
-              LinearLayout page = new LinearLayout(this);
-              page.setOrientation(LinearLayout.VERTICAL);
-              page.setGravity(Gravity.CENTER);
-              page.setPadding(dp(30), dp(30), dp(30), dp(30));
-              page.setBackgroundColor(Color.rgb(15, 18, 17));
+            private TextView message;
+            private CountDownTimer cooldownTimer;
+            private long blockedUntil;
+            private boolean shortsCooldown;
 
-              TextView icon = new TextView(this);
-              icon.setText("⏳"); icon.setTextSize(48); icon.setGravity(Gravity.CENTER);
-              page.addView(icon, new LinearLayout.LayoutParams(-1, dp(76)));
+            @Override protected void onCreate(Bundle state) { super.onCreate(state); render(); }
+            @Override protected void onNewIntent(Intent intent) { super.onNewIntent(intent); setIntent(intent); render(); }
 
-              TextView title = new TextView(this);
-              title.setText("Stay with your intention");
-              title.setTextColor(Color.WHITE); title.setTextSize(25); title.setGravity(Gravity.CENTER);
-              title.setTypeface(null, 1);
-              LinearLayout.LayoutParams tp = new LinearLayout.LayoutParams(-1, -2);
-              tp.setMargins(0, dp(16), 0, dp(10)); page.addView(title, tp);
-
-              TextView message = new TextView(this);
-              message.setText("Meal Diary has paused this app during your focus time.");
-              message.setTextColor(Color.rgb(190, 198, 192)); message.setTextSize(15);
-              message.setGravity(Gravity.CENTER);
-              LinearLayout.LayoutParams mp = new LinearLayout.LayoutParams(-1, -2);
-              mp.setMargins(0, 0, 0, dp(30)); page.addView(message, mp);
-
-              Button back = new Button(this);
-              back.setText("Return to focus");
-              page.addView(back, new LinearLayout.LayoutParams(-1, dp(52)));
-              back.setOnClickListener(new View.OnClickListener() {
-                @Override public void onClick(View v) {
-                  Intent home = new Intent(Intent.ACTION_MAIN);
-                  home.addCategory(Intent.CATEGORY_HOME);
-                  home.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-                  try { startActivity(home); } catch (Exception ignored) {}
-                  finish();
-                }
-              });
-
-              Button override = new Button(this);
-              override.setText("Emergency access · 5 minutes");
-              LinearLayout.LayoutParams op = new LinearLayout.LayoutParams(-1, dp(52));
-              op.setMargins(0, dp(12), 0, 0); page.addView(override, op);
-              override.setOnClickListener(new View.OnClickListener() {
-                @Override public void onClick(View v) {
-                  getSharedPreferences("meal_diary_app_blocker", MODE_PRIVATE).edit()
-                    .putLong("override_until", System.currentTimeMillis() + 5L * 60L * 1000L).apply();
-                  finish();
-                }
-              });
+            private void render() {
+              if (cooldownTimer != null) cooldownTimer.cancel();
+              String reason=getIntent()==null?"":getIntent().getStringExtra("blocked_reason");
+              shortsCooldown="shorts_cooldown".equals(reason);
+              blockedUntil=getIntent()==null?0L:getIntent().getLongExtra("blocked_until",0L);
+              getWindow().setStatusBarColor(Color.rgb(15,18,17));
+              getWindow().setNavigationBarColor(Color.rgb(15,18,17));
+              LinearLayout page=new LinearLayout(this); page.setOrientation(LinearLayout.VERTICAL);
+              page.setGravity(Gravity.CENTER); page.setPadding(dp(30),dp(30),dp(30),dp(30));
+              page.setBackgroundColor(Color.rgb(15,18,17));
+              TextView icon=new TextView(this); icon.setText("⏳"); icon.setTextSize(48); icon.setGravity(Gravity.CENTER);
+              page.addView(icon,new LinearLayout.LayoutParams(-1,dp(76)));
+              TextView title=new TextView(this); title.setText(shortsCooldown?"YouTube paused":"Stay with your intention");
+              title.setTextColor(Color.WHITE); title.setTextSize(25); title.setGravity(Gravity.CENTER); title.setTypeface(null,1);
+              LinearLayout.LayoutParams tp=new LinearLayout.LayoutParams(-1,-2); tp.setMargins(0,dp(16),0,dp(10)); page.addView(title,tp);
+              message=new TextView(this); message.setTextColor(Color.rgb(190,198,192)); message.setTextSize(16); message.setGravity(Gravity.CENTER);
+              LinearLayout.LayoutParams mp=new LinearLayout.LayoutParams(-1,-2); mp.setMargins(0,0,0,dp(30)); page.addView(message,mp);
+              if (shortsCooldown) startCooldownTimer();
+              else message.setText("Meal Diary has paused this app during your focus time.");
+              Button back=new Button(this); back.setText("Return to focus"); page.addView(back,new LinearLayout.LayoutParams(-1,dp(52)));
+              back.setOnClickListener(new View.OnClickListener(){ public void onClick(View v){
+                Intent home=new Intent(Intent.ACTION_MAIN); home.addCategory(Intent.CATEGORY_HOME); home.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                try { startActivity(home); } catch(Exception ignored) {} finish();
+              }});
+              if (!shortsCooldown) {
+                Button override=new Button(this); override.setText("Emergency access · 5 minutes");
+                LinearLayout.LayoutParams op=new LinearLayout.LayoutParams(-1,dp(52)); op.setMargins(0,dp(12),0,0); page.addView(override,op);
+                override.setOnClickListener(new View.OnClickListener(){ public void onClick(View v){
+                  getSharedPreferences("meal_diary_app_blocker",MODE_PRIVATE).edit().putLong("override_until",System.currentTimeMillis()+5L*60L*1000L).apply(); finish();
+                }});
+              }
               setContentView(page);
             }
+
+            private void startCooldownTimer() {
+              long remaining=Math.max(0L,blockedUntil-System.currentTimeMillis());
+              cooldownTimer=new CountDownTimer(remaining,1000L){
+                @Override public void onTick(long left){ long seconds=(left+999L)/1000L; long minutes=seconds/60L,secs=seconds%60L;
+                  message.setText("YouTube is blocked for "+minutes+":"+(secs<10?"0":"")+secs+" more. Normal videos are unavailable too."); }
+                @Override public void onFinish(){ message.setText("Your 2-minute pause is over. You can use YouTube again."); }
+              }.start();
+            }
+            @Override protected void onDestroy(){ if(cooldownTimer!=null)cooldownTimer.cancel(); super.onDestroy(); }
           }
           JAVA
 
           cat > android/app/src/main/res/values/meal_diary_blocker_strings.xml <<'XML'
           <?xml version="1.0" encoding="utf-8"?>
           <resources>
-            <string name="meal_diary_blocker_accessibility_description">Detects selected apps and, when content filters are enabled, examines visible accessibility view identifiers to identify YouTube Shorts and Instagram Reels. Screen content is not stored or transmitted.</string>
+            <string name="meal_diary_blocker_accessibility_description">Detects selected apps and examines visible accessibility view identifiers to identify YouTube Shorts and Instagram Reels. Opening YouTube Shorts pauses the entire YouTube app for two minutes. Screen content is not stored or transmitted.</string>
           </resources>
           XML
 
@@ -1308,6 +1338,9 @@ jobs:
           grep -q "MealDiaryShortLinkActivity" android/app/src/main/AndroidManifest.xml
           grep -q "MealDiaryBlockerService" android/app/src/main/AndroidManifest.xml
           grep -q "isYouTubeShortsPlayer" android/app/src/main/java/com/varun/mealdiary/MealDiaryBlockerService.java
+          grep -q "YOUTUBE_SHORTS_COOLDOWN_MS" android/app/src/main/java/com/varun/mealdiary/MealDiaryBlockerService.java
+          grep -q "youtubeWatchdog" android/app/src/main/java/com/varun/mealdiary/MealDiaryBlockerService.java
+          grep -q "shorts_cooldown" android/app/src/main/java/com/varun/mealdiary/MealDiaryBlockedAppActivity.java
           grep -q "saveContentBlockerSettings" android/app/src/main/java/com/varun/mealdiary/MealDiaryBlockerBridge.java
           grep -q 'MealDiaryBlocker' android/app/src/main/java/com/varun/mealdiary/MainActivity.java
           echo "Native app blocker foundation verified."
