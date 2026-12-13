@@ -1345,6 +1345,219 @@ jobs:
           grep -q 'MealDiaryBlocker' android/app/src/main/java/com/varun/mealdiary/MainActivity.java
           echo "Native app blocker foundation verified."
 
+
+
+      - name: Add native Morning QR Alarm
+        run: |
+          # Add ZXing for QR generation and the embedded Android camera scanner.
+          python3 - <<'PYCODE'
+          from pathlib import Path
+          import re
+          gradle = Path("android/app/build.gradle")
+          if not gradle.exists():
+              raise SystemExit("App Gradle file missing; cannot add Morning QR Alarm dependencies.")
+          g = gradle.read_text(encoding="utf-8")
+          if "zxing-android-embedded" not in g:
+              if "dependencies {" not in g:
+                  raise SystemExit("Could not find dependencies block in app build.gradle.")
+              g = g.replace("dependencies {", "dependencies {\n    implementation 'com.google.zxing:core:3.5.3'\n    implementation 'com.journeyapps:zxing-android-embedded:4.3.0'", 1)
+              gradle.write_text(g, encoding="utf-8")
+
+          base = Path("android/app/src/main/java/com/varun/mealdiary")
+          base.mkdir(parents=True, exist_ok=True)
+          files = {
+          "MealDiaryAlarmScheduler.java": r'''package com.varun.mealdiary;
+          import android.app.AlarmManager;
+          import android.app.PendingIntent;
+          import android.content.Context;
+          import android.content.Intent;
+          import android.os.Build;
+          import java.util.Calendar;
+          public final class MealDiaryAlarmScheduler {
+            private MealDiaryAlarmScheduler() {}
+            static PendingIntent pending(Context c) {
+              Intent i=new Intent(c,MealDiaryAlarmReceiver.class);
+              return PendingIntent.getBroadcast(c,7412,i,PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE);
+            }
+            public static void cancel(Context c) {
+              AlarmManager am=(AlarmManager)c.getSystemService(Context.ALARM_SERVICE);
+              if(am!=null) am.cancel(pending(c));
+            }
+            public static boolean schedule(Context c,String hhmm) {
+              try {
+                if(hhmm==null||!hhmm.matches("([01]\\d|2[0-3]):[0-5]\\d")) return false;
+                String[] parts=hhmm.split(":");
+                Calendar now=Calendar.getInstance();
+                Calendar next=(Calendar)now.clone();
+                next.set(Calendar.HOUR_OF_DAY,Integer.parseInt(parts[0]));
+                next.set(Calendar.MINUTE,Integer.parseInt(parts[1]));
+                next.set(Calendar.SECOND,0); next.set(Calendar.MILLISECOND,0);
+                if(!next.after(now)) next.add(Calendar.DAY_OF_YEAR,1);
+                AlarmManager am=(AlarmManager)c.getSystemService(Context.ALARM_SERVICE);
+                if(am==null) return false;
+                AlarmManager.AlarmClockInfo info=new AlarmManager.AlarmClockInfo(next.getTimeInMillis(),pending(c));
+                am.setAlarmClock(info,pending(c));
+                return true;
+              } catch(Exception e) { return false; }
+            }
+            public static void scheduleFromSaved(Context c) {
+              android.content.SharedPreferences p=c.getSharedPreferences("meal_diary_morning_alarm",Context.MODE_PRIVATE);
+              if(p.getBoolean("enabled",false)) schedule(c,p.getString("time","05:00"));
+            }
+          }''',
+          "MealDiaryAlarmReceiver.java": r'''package com.varun.mealdiary;
+          import android.content.BroadcastReceiver;
+          import android.content.Context;
+          import android.content.Intent;
+          import android.os.Build;
+          public class MealDiaryAlarmReceiver extends BroadcastReceiver {
+            @Override public void onReceive(Context c,Intent i) {
+              MealDiaryAlarmScheduler.scheduleFromSaved(c);
+              Intent service=new Intent(c,MealDiaryAlarmService.class);
+              if(Build.VERSION.SDK_INT>=26) c.startForegroundService(service); else c.startService(service);
+            }
+          }''',
+          "MealDiaryAlarmBootReceiver.java": r'''package com.varun.mealdiary;
+          import android.content.BroadcastReceiver;
+          import android.content.Context;
+          import android.content.Intent;
+          public class MealDiaryAlarmBootReceiver extends BroadcastReceiver {
+            @Override public void onReceive(Context c,Intent i) { MealDiaryAlarmScheduler.scheduleFromSaved(c); }
+          }''',
+          "MealDiaryAlarmService.java": r'''package com.varun.mealdiary;
+          import android.app.*;
+          import android.content.*;
+          import android.media.*;
+          import android.os.Build;
+          import android.os.IBinder;
+          public class MealDiaryAlarmService extends Service {
+            private MediaPlayer player;
+            private static final String CHANNEL="meal_diary_morning_alarm";
+            @Override public void onCreate(){ super.onCreate(); createChannel(); }
+            private void createChannel(){
+              if(Build.VERSION.SDK_INT>=26){ NotificationChannel ch=new NotificationChannel(CHANNEL,"Morning QR Alarm",NotificationManager.IMPORTANCE_HIGH); ch.setDescription("Persistent morning alarm that is dismissed by scanning your QR code."); ch.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC); ((NotificationManager)getSystemService(NOTIFICATION_SERVICE)).createNotificationChannel(ch); }
+            }
+            @Override public int onStartCommand(Intent intent,int flags,int startId){
+              Intent full=new Intent(this,MealDiaryAlarmRingingActivity.class); full.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK|Intent.FLAG_ACTIVITY_CLEAR_TOP);
+              PendingIntent pi=PendingIntent.getActivity(this,7413,full,PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE);
+              Notification.Builder b=Build.VERSION.SDK_INT>=26?new Notification.Builder(this,CHANNEL):new Notification.Builder(this);
+              Notification n=b.setSmallIcon(android.R.drawable.ic_lock_idle_alarm).setContentTitle("Meal Diary alarm").setContentText("Scan your registered QR code to dismiss.").setCategory(Notification.CATEGORY_ALARM).setPriority(Notification.PRIORITY_MAX).setOngoing(true).setAutoCancel(false).setFullScreenIntent(pi,true).build();
+              startForeground(7413,n); startSound(); return START_STICKY;
+            }
+            private void startSound(){ try { if(player!=null&&player.isPlaying())return; android.net.Uri uri=android.media.RingtoneManager.getDefaultUri(android.media.RingtoneManager.TYPE_ALARM); if(uri==null)uri=android.media.RingtoneManager.getDefaultUri(android.media.RingtoneManager.TYPE_RINGTONE); player=new MediaPlayer(); player.setDataSource(this,uri); player.setAudioStreamType(AudioManager.STREAM_ALARM); player.setLooping(true); player.prepare(); player.start(); } catch(Exception ignored){} }
+            public static void stop(Context c){ c.stopService(new Intent(c,MealDiaryAlarmService.class)); }
+            @Override public void onDestroy(){ if(player!=null){try{if(player.isPlaying())player.stop();player.release();}catch(Exception ignored){} player=null;} super.onDestroy(); }
+            @Override public IBinder onBind(Intent i){return null;}
+          }''',
+          "MealDiaryAlarmRingingActivity.java": r'''package com.varun.mealdiary;
+          import android.app.Activity;
+          import android.os.Bundle;
+          import android.view.*;
+          import android.widget.*;
+          import android.content.*;
+          import com.journeyapps.barcodescanner.ScanContract;
+          import com.journeyapps.barcodescanner.ScanOptions;
+          import androidx.activity.result.ActivityResultLauncher;
+          public class MealDiaryAlarmRingingActivity extends androidx.appcompat.app.AppCompatActivity {
+            private ActivityResultLauncher<ScanOptions> scanner;
+            @Override public void onCreate(Bundle b){ super.onCreate(b); getWindow().addFlags( android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON | android.view.WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON | android.view.WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED | android.view.WindowManager.LayoutParams.FLAG_DISMISS_KEYGUARD );
+              scanner=registerForActivityResult(new ScanContract(), result->{ if(result.getContents()!=null){ if(MealDiaryAlarmQr.matches(this,result.getContents())){ MealDiaryAlarmService.stop(this); Toast.makeText(this,"Alarm dismissed. QR verified.",Toast.LENGTH_LONG).show(); finish(); } else { Toast.makeText(this,"Incorrect QR code. Alarm continues.",Toast.LENGTH_LONG).show(); } } });
+              LinearLayout root=new LinearLayout(this); root.setOrientation(1); root.setGravity(Gravity.CENTER); root.setPadding(32,32,32,32); root.setBackgroundColor(0xff101820);
+              TextView title=new TextView(this); title.setText("TIME TO GET UP"); title.setTextColor(-1); title.setTextSize(28); title.setGravity(Gravity.CENTER); title.setPadding(0,0,0,24); root.addView(title);
+              TextView info=new TextView(this); info.setText("Scan your registered QR code to stop the alarm."); info.setTextColor(0xffd5e0e8); info.setTextSize(16); info.setGravity(Gravity.CENTER); info.setPadding(0,0,0,28); root.addView(info);
+              Button scan=new Button(this); scan.setText("SCAN QR TO DISMISS"); scan.setOnClickListener(v->startScan()); root.addView(scan,new LinearLayout.LayoutParams(-1,-2)); setContentView(root);
+            }
+            private void startScan(){ ScanOptions o=new ScanOptions(); o.setDesiredBarcodeFormats(ScanOptions.QR_CODE); o.setPrompt("Scan your Meal Diary alarm QR code"); o.setBeepEnabled(false); o.setOrientationLocked(true); scanner.launch(o); }
+            @Override public void onBackPressed(){ Toast.makeText(this,"Scan the registered QR code to dismiss the alarm.",Toast.LENGTH_SHORT).show(); }
+          }''',
+          "MealDiaryAlarmQr.java": r'''package com.varun.mealdiary;
+          import android.content.Context;
+          import android.graphics.Bitmap;
+          import android.util.Base64;
+          import com.google.zxing.BarcodeFormat;
+          import com.google.zxing.MultiFormatWriter;
+          import com.google.zxing.common.BitMatrix;
+          import java.io.ByteArrayOutputStream;
+          import java.util.UUID;
+          public final class MealDiaryAlarmQr {
+            private static final String PREFIX="MEALDIARY-MORNING-ALARM:";
+            private MealDiaryAlarmQr(){}
+            static String token(Context c){ android.content.SharedPreferences p=c.getSharedPreferences("meal_diary_morning_alarm",Context.MODE_PRIVATE); String t=p.getString("qr_token",null); if(t==null){t=UUID.randomUUID().toString();p.edit().putString("qr_token",t).apply();} return t; }
+            public static boolean matches(Context c,String value){ return value!=null && (PREFIX+token(c)).equals(value.trim()); }
+            public static String dataUrl(Context c){
+              try { String value=PREFIX+token(c); BitMatrix matrix=new MultiFormatWriter().encode(value,BarcodeFormat.QR_CODE,640,640); Bitmap bitmap=Bitmap.createBitmap(640,640,Bitmap.Config.RGB_565); for(int y=0;y<640;y++)for(int x=0;x<640;x++)bitmap.setPixel(x,y,matrix.get(x,y)?0xff000000:0xffffffff); ByteArrayOutputStream out=new ByteArrayOutputStream(); bitmap.compress(Bitmap.CompressFormat.PNG,100,out); bitmap.recycle(); return "data:image/png;base64,"+Base64.encodeToString(out.toByteArray(),Base64.NO_WRAP); } catch(Exception e){return "";}
+            }
+          }'''
+          }
+          for name, body in files.items():
+              (base/name).write_text(body+"\n",encoding="utf-8")
+
+          # Add native bridge methods to the existing MainActivity inner bridge.
+          main=base/"MainActivity.java"
+          if not main.exists(): raise SystemExit("MainActivity.java missing; refusing to overwrite the existing native bridge.")
+          m=main.read_text(encoding="utf-8")
+          if "saveMorningAlarmSettings" not in m:
+              marker="private class MealDiaryNativeBridge {"
+              if marker not in m: raise SystemExit("Could not find existing MealDiaryNativeBridge class.")
+              methods=r'''
+              @JavascriptInterface
+              public boolean saveMorningAlarmSettings(boolean enabled, String time) {
+                try {
+                  android.content.SharedPreferences prefs=getSharedPreferences("meal_diary_morning_alarm",MODE_PRIVATE);
+                  prefs.edit().putBoolean("enabled",enabled).putString("time",time==null?"05:00":time).apply();
+                  if(!enabled){ MealDiaryAlarmScheduler.cancel(getApplicationContext()); return true; }
+                  if(android.os.Build.VERSION.SDK_INT>=31){
+                    android.app.AlarmManager am=(android.app.AlarmManager)getSystemService(ALARM_SERVICE);
+                    if(am!=null && !am.canScheduleExactAlarms()){
+                      runOnUiThread(() -> { try { Intent settings=new Intent(android.provider.Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM,android.net.Uri.parse("package:"+getPackageName())); settings.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK); startActivity(settings); } catch(Exception ignored){} });
+                      return false;
+                    }
+                  }
+                  return MealDiaryAlarmScheduler.schedule(getApplicationContext(),time);
+                } catch(Exception e){ return false; }
+              }
+              @JavascriptInterface
+              public String generateMorningAlarmQr() { return MealDiaryAlarmQr.dataUrl(getApplicationContext()); }
+              @JavascriptInterface
+              public void openMorningAlarmScanner() {
+                runOnUiThread(() -> { Intent i=new Intent(MainActivity.this,MealDiaryAlarmRingingActivity.class); i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK); startActivity(i); });
+              }
+              '''
+              m=m.replace(marker,marker+methods,1)
+              main.write_text(m,encoding="utf-8")
+
+          # Add alarm permissions and components without replacing existing declarations.
+          manifest=Path("android/app/src/main/AndroidManifest.xml")
+          ms=manifest.read_text(encoding="utf-8")
+          perms=["android.permission.FOREGROUND_SERVICE","android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK","android.permission.RECEIVE_BOOT_COMPLETED","android.permission.WAKE_LOCK","android.permission.SCHEDULE_EXACT_ALARM"]
+          for perm in perms:
+              if perm not in ms: ms=ms.replace("<application",f'<uses-permission android:name="{perm}" />\n    <application',1)
+          components='''
+              <receiver android:name="com.varun.mealdiary.MealDiaryAlarmReceiver" android:exported="false" />
+              <receiver android:name="com.varun.mealdiary.MealDiaryAlarmBootReceiver" android:enabled="true" android:exported="false">
+                <intent-filter><action android:name="android.intent.action.BOOT_COMPLETED" /><action android:name="android.intent.action.MY_PACKAGE_REPLACED" /></intent-filter>
+              </receiver>
+              <service android:name="com.varun.mealdiary.MealDiaryAlarmService" android:exported="false" android:foregroundServiceType="mediaPlayback" />
+              <activity android:name="com.varun.mealdiary.MealDiaryAlarmRingingActivity" android:exported="false" android:excludeFromRecents="true" android:showWhenLocked="true" android:turnScreenOn="true" android:launchMode="singleTop" />
+          '''
+          if "MealDiaryAlarmReceiver" not in ms:
+              ms=ms.replace("</application>",components+"\n</application>",1)
+          manifest.write_text(ms,encoding="utf-8")
+          print("Morning QR Alarm native classes, bridge, permissions and manifest entries added.")
+          PYCODE
+
+          # Verify the additive alarm integration before attempting the APK build.
+          test -f android/app/src/main/java/com/varun/mealdiary/MealDiaryAlarmScheduler.java
+          test -f android/app/src/main/java/com/varun/mealdiary/MealDiaryAlarmReceiver.java
+          test -f android/app/src/main/java/com/varun/mealdiary/MealDiaryAlarmBootReceiver.java
+          test -f android/app/src/main/java/com/varun/mealdiary/MealDiaryAlarmService.java
+          test -f android/app/src/main/java/com/varun/mealdiary/MealDiaryAlarmRingingActivity.java
+          test -f android/app/src/main/java/com/varun/mealdiary/MealDiaryAlarmQr.java
+          grep -q 'saveMorningAlarmSettings' android/app/src/main/java/com/varun/mealdiary/MainActivity.java
+          grep -q 'MealDiaryAlarmService' android/app/src/main/AndroidManifest.xml
+          grep -q 'MealDiaryAlarmBootReceiver' android/app/src/main/AndroidManifest.xml
+          echo "Morning QR Alarm source integration verified."
+
       - name: Build debug APK
         run: |
           cd android
@@ -1380,12 +1593,24 @@ jobs:
             echo "ERROR: The compiled APK does not declare QUERY_ALL_PACKAGES for the installed-app picker."
             exit 1
           fi
+          if ! grep -q "android.permission.SCHEDULE_EXACT_ALARM" /tmp/apk-permissions.txt; then
+            echo "ERROR: The compiled APK does not declare SCHEDULE_EXACT_ALARM for user-approved exact alarm scheduling."
+            exit 1
+          fi
+          if ! grep -q "android.permission.FOREGROUND_SERVICE" /tmp/apk-permissions.txt; then
+            echo "ERROR: The compiled APK does not declare FOREGROUND_SERVICE for persistent alarm playback."
+            exit 1
+          fi
           echo "SUCCESS: Compiled APK declares CAMERA and QUERY_ALL_PACKAGES permissions."
           "$AAPT" dump xmltree "$APK" AndroidManifest.xml | grep -q "MealDiaryWellnessWidgetProvider"
           "$AAPT" dump xmltree "$APK" AndroidManifest.xml | grep -q "MealDiaryWellnessWidgetSettingsActivity"
           "$AAPT" dump xmltree "$APK" AndroidManifest.xml | grep -q "MealDiaryActivityWidgetProvider"
           "$AAPT" dump xmltree "$APK" AndroidManifest.xml | grep -q "MealDiaryActivityWidgetSettingsActivity"
           "$AAPT" dump xmltree "$APK" AndroidManifest.xml | grep -q "MealDiaryBlockerService"
+          "$AAPT" dump xmltree "$APK" AndroidManifest.xml | grep -q "MealDiaryAlarmReceiver"
+          "$AAPT" dump xmltree "$APK" AndroidManifest.xml | grep -q "MealDiaryAlarmBootReceiver"
+          "$AAPT" dump xmltree "$APK" AndroidManifest.xml | grep -q "MealDiaryAlarmService"
+          "$AAPT" dump xmltree "$APK" AndroidManifest.xml | grep -q "MealDiaryAlarmRingingActivity"
           "$AAPT" dump xmltree "$APK" AndroidManifest.xml | grep -q "MealDiaryBlockedAppActivity"
           if grep -q "android.permission.PACKAGE_USAGE_STATS" /tmp/apk-permissions.txt; then
             echo "ERROR: Usage Access is still declared; it is not required for app blocking."
