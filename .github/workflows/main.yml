@@ -282,7 +282,7 @@ jobs:
             private static void setCategory(RemoteViews v,int textId,int barId,String name,double score){
               double value=Math.max(0,Math.min(10,score));
               String icon="";
-              if("Food".equals(name))icon="🥗  ";else if("Sleep".equals(name))icon="🌙  ";else if("Meditation".equals(name))icon="🪷  ";else if("Journaling".equals(name))icon="📖  ";else if("Exercise".equals(name))icon="🚴  ";else if("Study".equals(name))icon="🎓  ";
+              if("Food".equals(name))icon="��  ";else if("Sleep".equals(name))icon="��  ";else if("Meditation".equals(name))icon="��  ";else if("Journaling".equals(name))icon="��  ";else if("Exercise".equals(name))icon="��  ";else if("Study".equals(name))icon="��  ";
               v.setTextViewText(textId,icon+String.format(java.util.Locale.getDefault(),"%s  %.1f / 10",name,value));
               v.setProgressBar(barId,100,(int)Math.round(value*10),false);
             }
@@ -1398,8 +1398,9 @@ jobs:
           import android.app.PendingIntent;
           import android.content.Context;
           import android.content.Intent;
-          import android.os.Build;
           import java.util.Calendar;
+          import java.util.HashSet;
+          import java.util.Set;
           public final class MealDiaryAlarmScheduler {
             private MealDiaryAlarmScheduler() {}
             static PendingIntent pending(Context c) {
@@ -1410,16 +1411,34 @@ jobs:
               AlarmManager am=(AlarmManager)c.getSystemService(Context.ALARM_SERVICE);
               if(am!=null) am.cancel(pending(c));
             }
-            public static boolean schedule(Context c,String hhmm) {
+            private static Set<Integer> parseDays(String csv) {
+              Set<Integer> days=new HashSet<>();
+              if(csv==null) return days;
+              for(String part:csv.split(",")) {
+                try { int day=Integer.parseInt(part.trim()); if(day>=0&&day<=6) days.add(day); }
+                catch(Exception ignored) {}
+              }
+              return days;
+            }
+            public static boolean schedule(Context c,String hhmm,String daysCsv) {
               try {
                 if(hhmm==null||!hhmm.matches("([01]\\d|2[0-3]):[0-5]\\d")) return false;
+                Set<Integer> days=parseDays(daysCsv);
+                if(days.isEmpty()) { cancel(c); return false; }
                 String[] parts=hhmm.split(":");
                 Calendar now=Calendar.getInstance();
-                Calendar next=(Calendar)now.clone();
-                next.set(Calendar.HOUR_OF_DAY,Integer.parseInt(parts[0]));
-                next.set(Calendar.MINUTE,Integer.parseInt(parts[1]));
-                next.set(Calendar.SECOND,0); next.set(Calendar.MILLISECOND,0);
-                if(!next.after(now)) next.add(Calendar.DAY_OF_YEAR,1);
+                Calendar next=null;
+                for(int offset=0;offset<=7;offset++) {
+                  Calendar candidate=(Calendar)now.clone();
+                  candidate.add(Calendar.DAY_OF_YEAR,offset);
+                  candidate.set(Calendar.HOUR_OF_DAY,Integer.parseInt(parts[0]));
+                  candidate.set(Calendar.MINUTE,Integer.parseInt(parts[1]));
+                  candidate.set(Calendar.SECOND,0);
+                  candidate.set(Calendar.MILLISECOND,0);
+                  int jsDay=candidate.get(Calendar.DAY_OF_WEEK)-1;
+                  if(days.contains(jsDay)&&candidate.after(now)) { next=candidate; break; }
+                }
+                if(next==null) return false;
                 AlarmManager am=(AlarmManager)c.getSystemService(Context.ALARM_SERVICE);
                 if(am==null) return false;
                 AlarmManager.AlarmClockInfo info=new AlarmManager.AlarmClockInfo(next.getTimeInMillis(),pending(c));
@@ -1429,7 +1448,9 @@ jobs:
             }
             public static void scheduleFromSaved(Context c) {
               android.content.SharedPreferences p=c.getSharedPreferences("meal_diary_morning_alarm",Context.MODE_PRIVATE);
-              if(p.getBoolean("enabled",false)) schedule(c,p.getString("time","05:00"));
+              if(!p.getBoolean("enabled",false)) { cancel(c); return; }
+              String days=p.getString("selected_days","0,1,2,3,4,5,6");
+              schedule(c,p.getString("time","05:00"),days);
             }
           }''',
           "MealDiaryAlarmReceiver.java": r'''package com.varun.mealdiary;
@@ -1528,10 +1549,24 @@ jobs:
               if marker not in m: raise SystemExit("Could not find existing MealDiaryNativeBridge class.")
               methods=r'''
               @JavascriptInterface
-              public boolean saveMorningAlarmSettings(boolean enabled, String time) {
+              public boolean saveMorningAlarmSettings(boolean enabled, String time, String daysJson) {
                 try {
                   android.content.SharedPreferences prefs=getSharedPreferences("meal_diary_morning_alarm",MODE_PRIVATE);
-                  prefs.edit().putBoolean("enabled",enabled).putString("time",time==null?"05:00":time).apply();
+                  org.json.JSONArray requested=new org.json.JSONArray(daysJson==null?"[]":daysJson);
+                  boolean[] selected=new boolean[7];
+                  StringBuilder csv=new StringBuilder();
+                  for(int i=0;i<requested.length();i++){
+                    int day=requested.optInt(i,-1);
+                    if(day>=0&&day<=6) selected[day]=true;
+                  }
+                  for(int day=0;day<7;day++) if(selected[day]){
+                    if(csv.length()>0) csv.append(",");
+                    csv.append(day);
+                  }
+                  if(enabled&&csv.length()==0) return false;
+                  prefs.edit().putBoolean("enabled",enabled)
+                    .putString("time",time==null?"05:00":time)
+                    .putString("selected_days",csv.length()==0?"0,1,2,3,4,5,6":csv.toString()).apply();
                   if(!enabled){ MealDiaryAlarmScheduler.cancel(getApplicationContext()); return true; }
                   if(android.os.Build.VERSION.SDK_INT>=31){
                     android.app.AlarmManager am=(android.app.AlarmManager)getSystemService(ALARM_SERVICE);
@@ -1540,7 +1575,7 @@ jobs:
                       return false;
                     }
                   }
-                  return MealDiaryAlarmScheduler.schedule(getApplicationContext(),time);
+                  return MealDiaryAlarmScheduler.schedule(getApplicationContext(),time,csv.toString());
                 } catch(Exception e){ return false; }
               }
               @JavascriptInterface
@@ -1597,6 +1632,8 @@ jobs:
           test -f android/app/src/main/java/com/varun/mealdiary/MealDiaryAlarmRingingActivity.java
           test -f android/app/src/main/java/com/varun/mealdiary/MealDiaryAlarmQr.java
           grep -q 'saveMorningAlarmSettings' android/app/src/main/java/com/varun/mealdiary/MainActivity.java
+          grep -q 'selected_days' android/app/src/main/java/com/varun/mealdiary/MealDiaryAlarmScheduler.java
+          grep -q 'saveMorningAlarmSettings(boolean enabled, String time, String daysJson)' android/app/src/main/java/com/varun/mealdiary/MainActivity.java
           grep -q 'pickMorningAlarmRingtone' android/app/src/main/java/com/varun/mealdiary/MainActivity.java
           grep -q 'ringtone_uri' android/app/src/main/java/com/varun/mealdiary/MealDiaryAlarmService.java
           grep -q 'MealDiaryAlarmService' android/app/src/main/AndroidManifest.xml
