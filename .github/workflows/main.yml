@@ -48,6 +48,28 @@ jobs:
           npx cap add android
           npx cap sync android
 
+      # Explicitly verify Android network access for Supabase cloud synchronisation.
+      - name: Ensure Android internet permission
+        run: |
+          python3 - <<'PYCODE'
+          from pathlib import Path
+          manifest = Path("android/app/src/main/AndroidManifest.xml")
+          if not manifest.exists():
+              raise SystemExit("AndroidManifest.xml was not generated; stopping build safely.")
+          content = manifest.read_text(encoding="utf-8")
+          permission = '    <uses-permission android:name="android.permission.INTERNET" />'
+          if 'android.permission.INTERNET' not in content:
+              marker = '<application'
+              if marker not in content:
+                  raise SystemExit("Could not find the application tag; internet permission was not inserted.")
+              content = content.replace(marker, permission + "\n\n    " + marker, 1)
+              manifest.write_text(content, encoding="utf-8")
+          verified = manifest.read_text(encoding="utf-8")
+          if 'android.permission.INTERNET' not in verified:
+              raise SystemExit("Android INTERNET permission verification failed.")
+          print("Verified: Android INTERNET permission is present.")
+          PYCODE
+
       # Adds only the CAMERA manifest permission required by the live QR scanner.
       # Capacitor's built-in BridgeWebChromeClient handles the WebView permission
       # request and Android runtime permission prompt; the existing MainActivity
@@ -1705,3 +1727,4 @@ jobs:
         with:
           name: meal-diary-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
+
