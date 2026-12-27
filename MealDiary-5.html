@@ -467,7 +467,7 @@ body { overscroll-behavior-y:auto; }
 .mindfulReset{width:100%;margin-top:9px;min-height:44px}
 .mindfulFootnote{font-size:12px;line-height:1.5;color:var(--muted);margin:14px 2px 0}
 @media(max-width:380px){.navItem{font-size:9px}.navIcon{font-size:17px}.bottomNav{padding-left:4px;padding-right:4px}.mindfulCard{padding:17px 14px}}
-
+\n
 /* Final sleep screen layout override: keep all content in normal flow. */
 #sleepView .sleepClockCard{display:block!important;grid-template-columns:none!important;text-align:left!important;padding:16px!important}
 #sleepView .sleepStatus{margin:0 0 4px!important}
@@ -5911,7 +5911,7 @@ body.wellness-chart-expanded{overflow:hidden!important}
 </style>
 
 <div id="dashboardView" class="appView">
-  <header class="dashboardHeader"><div class="logo">▦</div><div class="brandText"><h1>Dashboard</h1></div><div class="dashboardQuickActions"><button type="button" data-dashboard-action="export" aria-label="Back up data" title="Back up data">↓</button><button type="button" data-dashboard-action="restore" aria-label="Restore backup" title="Restore backup">↑</button><button type="button" data-dashboard-action="theme" aria-label="Toggle dark mode" title="Toggle dark mode">◐</button><button type="button" data-dashboard-action="settings" aria-label="Settings" title="Settings">⚙</button></div></header>
+  <header class="dashboardHeader"><div class="logo">▦</div><div class="brandText"><h1>Dashboard</h1></div><div class="dashboardQuickActions"><button type="button" data-dashboard-action="export" aria-label="Back up data" title="Back up data">↓</button><button type="button" data-dashboard-action="restore" aria-label="Restore backup" title="Restore backup">↑</button><button type="button" data-dashboard-action="theme" aria-label="Toggle dark mode" title="Toggle dark mode">◐</button><button type="button" data-dashboard-action="mobile-usage" aria-label="Mobile usage" title="Mobile usage">▣</button></div></header>
   <section class="dashboardPulse card" aria-live="polite">
       <div class="dashboardPulseHead"><div><span class="dashboardEyebrow">WEEKLY WELLNESS SCORE</span><strong>Your overall wellness</strong></div><span class="dashboardPulseIcon">✦</span></div>
       <div class="dashboardPulseBottom"><div class="dashboardPulseCount"><strong id="dashboardOverallScore">—/50</strong><small id="dashboardOverallLabel">overall wellness score</small></div><div class="dashboardPulseDots" id="dashboardPulseDots"><i></i><i></i><i></i><i></i><i></i></div></div>
@@ -6355,368 +6355,12 @@ body.wellness-chart-expanded{overflow:hidden!important}
   <button class="navItem" type="button" data-view="financeView" aria-label="Finance" title="Finance"><span class="navIcon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="2.2"/><path d="M2.5 9h19M6 15h4"/><circle cx="17.5" cy="14.2" r="1.5"/></svg></span><span class="navLabel">Finance</span></button>
 </nav>
 <div class="timeModal" id="timeModal" role="dialog" aria-modal="true" aria-labelledby="timeDialogTitle"><div class="timeDialog"><div class="timeDialogTop"><div><h3 id="timeDialogTitle">Meal time</h3><p>When did you eat?</p></div><button type="button" class="timeClose" id="timeClose" aria-label="Close">×</button></div><div class="digitalTime"><span id="timeHourReadout">07</span><span class="timeColon">:</span><span id="timeMinuteReadout">30</span><span class="timeSuffix" id="timeSuffix">PM</span></div><div class="timeWheels"><div class="wheelGroup"><div class="wheelLabel">HOUR</div><div class="timeWheel" id="hourWheel" aria-label="Scroll to choose hour"></div></div><div class="wheelGroup"><div class="wheelLabel">MINUTES</div><div class="timeWheel" id="minuteWheel" aria-label="Scroll to choose minutes"></div></div></div><div class="ampmChoices"><button type="button" id="ampmAM">AM</button><button type="button" id="ampmPM">PM</button></div><div class="quickTimes"><button type="button" data-preset="now">Now</button><button type="button" data-preset="breakfast">Breakfast</button><button type="button" data-preset="lunch">Lunch</button><button type="button" data-preset="dinner">Dinner</button></div><div class="timeDialogActions"><button class="smallBtn" type="button" id="timeCancel">Cancel</button><button class="smallBtn confirmTime" type="button" id="timeConfirm">Set time</button></div></div></div>
-
-<div id="settingsView" class="appView" hidden>
-  <div class="settingsShell">
-    <header class="settingsHeader">
-      <button type="button" class="settingsBack" data-settings-back aria-label="Back to Dashboard">‹</button>
-      <div class="settingsHeading"><h1>Settings</h1><p>Account and cloud synchronisation</p></div>
-    </header>
-    <section class="settingsCard settingsCloudCard">
-      <div class="settingsCardTop">
-        <div><div class="settingsEyebrow">CLOUD TRANSFER</div><h2>Upload &amp; Restore</h2></div>
-        <span id="settingsCloudDot" class="settingsDot" aria-hidden="true"></span>
-      </div>
-      <p id="settingsCloudStatus" class="settingsStatusText">Checking connection…</p>
-      <div class="settingsAccount" id="settingsAccount">Checking account…</div>
-      <button type="button" class="settingsPrimary" id="settingsUploadCloud">↑&nbsp; Upload this device to cloud</button>
-      <button type="button" class="settingsSecondary" id="settingsRestoreCloud">↓&nbsp; Restore from cloud to this device</button>
-      <p class="settingsHint">Upload replaces the cloud dataset with this device's data. Restore replaces this device's synced data with the cloud dataset. Neither operation merges the two copies. A local recovery backup is downloaded before either operation replaces data.</p>
-      <p class="settingsHint" id="settingsSyncMessage">Choose Upload or Restore. No automatic two-way synchronisation runs.</p>
-      <div id="settingsSyncDiagnostics" aria-live="polite">
-        <div class="settingsSyncDiagHead"><strong>Transfer details</strong><span id="settingsSyncElapsed">Waiting for an operation</span></div>
-        <div id="settingsSyncProgress" role="status">No upload or restore running.</div>
-        <div id="settingsSyncBreakdown" aria-live="polite"></div>
-        <pre id="settingsSyncLog">Upload and restore progress will appear here.</pre>
-      </div>
-    </section>
-    <section class="settingsCard settingsAccountCard">
-      <div class="settingsEyebrow">ACCOUNT</div>
-      <h2>Cloud account</h2>
-      <p>Use the same account on your other device to access your synced records.</p>
-      <div class="settingsAccountActions">
-        <button type="button" class="settingsSecondary" id="settingsSignIn">Sign in / Change account</button>
-        <button type="button" class="settingsDanger" id="settingsSignOut">Sign out</button>
-      </div>
-      <p class="settingsHint">Signing out does not delete data already stored on this device or in your cloud account.</p>
-    </section>
-  </div>
-</div>
-
-
-<style id="meal-diary-settings-styles">
-#settingsView{box-sizing:border-box;width:100%;padding:18px 14px 34px}
-.settingsShell{width:100%;max-width:680px;margin:0 auto}
-.settingsHeader{display:flex;align-items:center;gap:13px;margin:0 0 20px;min-height:54px}
-.settingsBack{display:grid;place-items:center;flex:0 0 44px;width:44px;height:44px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--text);font-size:29px;line-height:1}
-.settingsHeading{min-width:0}.settingsHeader h1{font-size:23px;margin:0;color:var(--text);letter-spacing:-.55px}
-.settingsHeader p{font-size:12px;color:var(--muted);margin:4px 0 0}
-.settingsCard{box-sizing:border-box;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;margin:0 0 14px;box-shadow:0 2px 10px rgba(20,35,50,.035)}
-.settingsCardTop{display:flex;align-items:center;justify-content:space-between;gap:12px}
-.settingsEyebrow{font-size:9px;letter-spacing:1.15px;font-weight:850;color:var(--muted);margin:0 0 7px}
-.settingsCard h2{font-size:17px;margin:0;color:var(--text);letter-spacing:-.2px}
-.settingsCard p{font-size:12px;line-height:1.5;color:var(--muted);margin:7px 0 12px}
-.settingsStatusText{margin:5px 0 12px!important}
-.settingsDot{width:10px;height:10px;border-radius:50%;background:#b8a36a;box-shadow:0 0 0 4px rgba(184,163,106,.12);flex:0 0 auto}
-.settingsDot.online{background:#219765;box-shadow:0 0 0 4px rgba(33,151,101,.13)}
-.settingsDot.offline{background:#cf5656;box-shadow:0 0 0 4px rgba(207,86,86,.12)}
-.settingsAccount{box-sizing:border-box;min-width:0;overflow-wrap:anywhere;font-size:12px;font-weight:750;color:var(--text);padding:11px 13px;border-radius:11px;background:var(--bg);margin:0 0 10px}
-.settingsPrimary,.settingsSecondary,.settingsDanger{box-sizing:border-box;width:100%;min-height:44px;border-radius:11px;font-size:13px;font-weight:800}
-.settingsPrimary{border:0;background:var(--primary);color:#fff}
-.settingsSecondary{border:1px solid var(--line);background:var(--bg);color:var(--text)}
-.settingsDanger{border:1px solid rgba(190,70,70,.25);background:rgba(190,70,70,.07);color:#b84c4c}
-.settingsAccountActions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
-.settingsHint{font-size:10px!important;margin:10px 1px 0!important}
-.settingsPrimary:disabled{opacity:.58}
-:root[data-theme="dark"] .settingsCard{background:#111414;border-color:#292d2d}
-:root[data-theme="dark"] .settingsAccount,:root[data-theme="dark"] .settingsSecondary{background:#080a09}
-/* Cloud transfer actions: force both directional controls to remain visible. */
-#settingsView #settingsUploadCloud,
-#settingsView #settingsRestoreCloud{
-  display:flex !important;
-  visibility:visible !important;
-  opacity:1 !important;
-  position:relative !important;
-  box-sizing:border-box !important;
-  width:100% !important;
-  min-height:48px !important;
-  height:auto !important;
-  align-items:center !important;
-  justify-content:center !important;
-  margin:8px 0 !important;
-  padding:12px 14px !important;
-  border-radius:12px !important;
-  font-size:13px !important;
-  font-weight:800 !important;
-  line-height:1.3 !important;
-  white-space:normal !important;
-  pointer-events:auto !important;
-}
-#settingsView #settingsUploadCloud{
-  background:#315f8d !important;
-  border:1px solid #315f8d !important;
-  color:#fff !important;
-}
-#settingsView #settingsRestoreCloud{
-  background:var(--bg) !important;
-  border:1px solid var(--line) !important;
-  color:var(--text) !important;
-}
-#settingsView #settingsUploadCloud:disabled,
-#settingsView #settingsRestoreCloud:disabled{opacity:.58 !important}
-@media(max-width:420px){#settingsView{padding:12px 10px 30px}.settingsCard{padding:15px;border-radius:16px}.settingsAccountActions{grid-template-columns:1fr;gap:8px}.settingsHeader{margin-bottom:15px}}
-/* Explicitly render the manual sync control; prevent inherited app button rules from hiding it. */
-#settingsView #settingsSyncNow{
-  display:flex !important;
-  visibility:visible !important;
-  opacity:1 !important;
-  position:relative !important;
-  align-items:center !important;
-  justify-content:center !important;
-  min-height:46px !important;
-  height:46px !important;
-  margin:10px 0 0 !important;
-  padding:0 14px !important;
-  border:0 !important;
-  border-radius:12px !important;
-  background:#315f8d !important;
-  color:#fff !important;
-  font-size:13px !important;
-  font-weight:800 !important;
-  line-height:1.2 !important;
-  pointer-events:auto !important;
-  z-index:1 !important;
-}
-#settingsView #settingsSyncNow:disabled{opacity:.65 !important;cursor:wait}
-
-#settingsSyncDiagnostics{display:block;margin-top:12px;padding:12px;border:1px solid var(--line,#d7dbe0);border-radius:13px;background:var(--surface2,#f5f6f8);color:var(--text,#222);width:100%;box-sizing:border-box}
-.settingsSyncDiagHead{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;font-size:13px}
-#settingsSyncElapsed{font-size:11px;opacity:.7}
-#settingsSyncProgress{font-size:12px;line-height:1.4;padding:8px 9px;border-radius:8px;background:rgba(100,120,140,.12);overflow-wrap:anywhere}
-#settingsSyncBreakdown{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:8px}
-#settingsSyncBreakdown .syncStat{min-width:0;padding:8px;border:1px solid var(--line,#d7dbe0);border-radius:8px;background:var(--surface,#fff)}
-#settingsSyncBreakdown .syncStat b{display:block;font-size:17px;line-height:1.2}
-#settingsSyncBreakdown .syncStat span{display:block;font-size:10px;opacity:.72;white-space:normal;overflow-wrap:anywhere}
-#settingsSyncLog{margin:8px 0 0;padding:9px;max-height:190px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;border-radius:8px;background:#111;color:#ddd;font:11px/1.45 ui-monospace,monospace;box-sizing:border-box}
-@media(min-width:700px){#settingsSyncBreakdown{grid-template-columns:repeat(4,minmax(0,1fr))}#settingsSyncLog{max-height:220px}}
-@media(max-width:360px){#settingsSyncBreakdown{grid-template-columns:repeat(2,minmax(0,1fr))}}
-</style>
-
-<!-- Meal Diary Cloud Sync: Supabase Auth + per-user localStorage synchronisation -->
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<style>
-#mdCloudGate{position:fixed;inset:0;z-index:2147483000;background:#101010;color:#f5f5f5;display:flex;align-items:stretch;justify-content:center;padding:8px;font:16px system-ui,sans-serif;overflow:hidden}
-#mdCloudGate[hidden]{display:none}#mdCloudPanel{width:100%;max-width:1100px;height:100%;max-height:100%;background:#1b1b1b;border:1px solid #383838;border-radius:14px;padding:clamp(12px,2vw,22px);box-sizing:border-box;box-shadow:0 18px 60px #0009;overflow-y:auto;overscroll-behavior:contain}
-#mdCloudPanel h2{font-size:23px;margin:0 0 8px}#mdCloudPanel p{color:#c6c6c6;line-height:1.45;font-size:14px}#mdCloudPanel input{box-sizing:border-box;width:100%;padding:13px;margin:7px 0;background:#111;color:#fff;border:1px solid #555;border-radius:9px;font-size:16px}#mdCloudPanel button{padding:12px 15px;border-radius:9px;border:1px solid #666;background:#303030;color:#fff;font-size:15px;margin:7px 5px 0 0}#mdCloudPanel button.primary{background:#eee;color:#111;border-color:#eee}#mdCloudStatus{font-size:13px;min-height:20px;color:#ddd;margin-top:10px;position:sticky;top:0;background:#1b1b1b;padding:6px 0;z-index:2}#mdCloudMode{display:flex;gap:6px;flex-wrap:wrap}#mdCloudMode button[aria-pressed=true]{background:#eee;color:#111}
-#mdCloudBreakdown{display:none;margin-top:10px;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:6px}#mdCloudBreakdown .syncStat{background:#111;border:1px solid #383838;border-radius:8px;padding:7px 9px;min-width:0}#mdCloudBreakdown .syncStat b{display:block;font-size:17px;color:#fff}#mdCloudBreakdown .syncStat span{display:block;font-size:10px;color:#aaa;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#mdCloudDiagnostics{max-height:34vh!important;min-height:110px}#mdCloudBadge{position:fixed;right:10px;bottom:10px;z-index:99999;background:#242424;color:#eee;border:1px solid #555;border-radius:20px;padding:6px 10px;font:12px system-ui,sans-serif;opacity:.85}
-</style>
-<div id="mdCloudGate">
- <div id="mdCloudPanel">
-  <h2>Meal Diary · Cloud Sync</h2>
-  <p>Sign in with the same account on both devices. Your diary and finance records stay on this device too, so you can keep using the app offline.</p>
-  <div id="mdCloudMode"><button type="button" id="mdCloudSignIn" aria-pressed="true">Sign in</button><button type="button" id="mdCloudSignUp" aria-pressed="false">Create account</button></div>
-  <form id="mdCloudForm"><input id="mdCloudEmail" type="email" autocomplete="email" placeholder="Email address" required><input id="mdCloudPassword" type="password" autocomplete="current-password" minlength="6" placeholder="Password (at least 6 characters)" required><button class="primary" id="mdCloudSubmit" type="submit">Sign in</button></form>
-  <button type="button" id="mdCloudBackup">Download a local backup first</button><button type="button" id="mdCloudRestore">Restore a local backup</button><input type="file" id="mdCloudRestoreFile" accept=".json,application/json" hidden><button type="button" id="mdCloudOffline">Continue offline</button>
-  <div id="mdCloudStatus" role="status">Connect to sync your data across devices.</div><div id="mdCloudBreakdown" aria-live="polite"></div><div id="mdCloudDiagnostics" aria-live="polite" style="display:block;margin-top:10px;padding:10px 12px;border:1px solid #555;border-radius:9px;background:#111;color:#ddd;font:12px/1.5 ui-monospace,monospace;white-space:pre-wrap;overflow-wrap:anywhere;max-height:190px;overflow:auto">Waiting for cloud connection check…</div>
- </div>
-</div>
-<script>
-(function(){
-'use strict';
-var SUPABASE_URL='https://hwchmyubxrzgsxyekubt.supabase.co';
-var KEY='sb_publishable_GKUJTaQclM7FfLmtiHX2fg_o_B3YLhP';
-var TABLE='app_sync_data', RECORDS='app_sync_records', META_KEY='mealDiary.syncMeta.v1', RESTORE_LOCK_KEY='mealDiary.authoritativeRestoreLock.v1', client=null, user=null, syncing=false, suppress=false, timers={}, channel=null, signup=false, offline=false, dirty={}, settingsSyncMode=false, restoreInProgress=false, restoreOwner='restore-'+Date.now()+'-'+Math.random().toString(36).slice(2);
-var gate=document.getElementById('mdCloudGate'), status=document.getElementById('mdCloudStatus'), diagnostics=document.getElementById('mdCloudDiagnostics'), form=document.getElementById('mdCloudForm');
-function lockActive(){try{var x=JSON.parse(originalGet.call(localStorage,RESTORE_LOCK_KEY)||'null');return !!(x&&x.until>Date.now()&&x.owner!==restoreOwner);}catch(e){return false;}}
-function setRestoreLock(){restoreInProgress=true;try{originalSet.call(localStorage,RESTORE_LOCK_KEY,JSON.stringify({owner:restoreOwner,until:Date.now()+10*60*1000}));}catch(e){}}
-function releaseRestoreLock(){restoreInProgress=false;try{var x=JSON.parse(originalGet.call(localStorage,RESTORE_LOCK_KEY)||'null');if(x&&x.owner===restoreOwner)originalRemove.call(localStorage,RESTORE_LOCK_KEY);}catch(e){}}
-function assertSyncAllowed(){if(restoreInProgress||lockActive())throw new Error('Sync paused because an authoritative backup restore is in progress.');}
-function say(t){if(status)status.textContent=t;var ss=document.getElementById('settingsSyncProgress');if(ss)ss.textContent=t;var se=document.getElementById('settingsSyncElapsed');if(se&&syncStartedAt)se.textContent=Math.round((Date.now()-syncStartedAt)/1000)+'s elapsed';}
-var syncStartedAt=0,syncLog=[];function detail(t){var line=new Date().toLocaleTimeString()+'  '+t;syncLog.push(line);if(syncLog.length>18)syncLog.shift();var log=syncLog.join('\n');if(diagnostics){diagnostics.style.display='block';diagnostics.textContent=log;diagnostics.scrollTop=diagnostics.scrollHeight;}var sl=document.getElementById('settingsSyncLog');if(sl){sl.textContent=log;sl.scrollTop=sl.scrollHeight;}var se=document.getElementById('settingsSyncElapsed');if(se&&syncStartedAt)se.textContent=Math.round((Date.now()-syncStartedAt)/1000)+'s elapsed';}
-function sectionForKey(k){var x=k.toLowerCase();if(/finance|transactions|savings|goals|investments|categories|rewards/.test(x))return 'Finance';if(/basics/.test(x))return 'Basics';if(/journal/.test(x))return 'Journaling';if(/meditation|mindfulness/.test(x))return 'Meditation';if(/sleep/.test(x))return 'Sleep';if(/exercise|fitness/.test(x))return 'Exercise';if(/study/.test(x))return 'Study';if(/water/.test(x))return 'Water';if(/plannedfood/.test(x))return 'Planned food';if(/dietrating/.test(x))return 'Diet ratings';if(/food|meal|record/.test(x))return 'Food diary';return 'Other';}
-function showBreakdown(rows){var el=document.getElementById('mdCloudBreakdown');if(!el)return;var counts={},total=0;(rows||[]).forEach(function(r){var name=sectionForKey(r.collection_key);counts[name]=(counts[name]||0)+1;total++;});var order=['Food diary','Planned food','Diet ratings','Water','Sleep','Exercise','Meditation','Study','Journaling','Basics','Finance','Other'];var html='<div class=\"syncStat\"><b>'+total+'</b><span>Total local records</span></div>';order.forEach(function(name){if(counts[name])html+='<div class=\"syncStat\"><b>'+counts[name]+'</b><span>'+name+'</span></div>';});el.innerHTML=html;el.style.display='grid';var settingsEl=document.getElementById('settingsSyncBreakdown');if(settingsEl)settingsEl.innerHTML=html;}
-
-function stage(t){say(t);detail(t);}
-function timed(p,label,ms){var timer;return Promise.race([p,new Promise(function(_,reject){timer=setTimeout(function(){reject(new Error(label+' timed out after '+Math.round(ms/1000)+' seconds. Check internet or Supabase availability.'));},ms);})]).finally(function(){clearTimeout(timer);});}
-function eligible(k){return typeof k==='string'&&k.indexOf('mealDiary.')===0&&k!==META_KEY&&k!=='mealDiary.syncDeviceId.v1'&&k!=='mealDiary.morningAlarm.ui.v1'&&k!=='mealDiary.lastView'&&!/^mealDiary\.appBlocker\./.test(k)&&!/^mealDiary\.blocker\./.test(k);}
-var originalSet=Storage.prototype.setItem,originalRemove=Storage.prototype.removeItem,originalGet=Storage.prototype.getItem;
-function readMeta(){try{return JSON.parse(originalGet.call(localStorage,META_KEY)||'{}')||{};}catch(e){return {};}}
-function saveMeta(m){try{originalSet.call(localStorage,META_KEY,JSON.stringify(m));}catch(e){}}
-function markLocal(k,deleted){var m=readMeta();m[k]={updatedAt:new Date().toISOString(),deleted:!!deleted};saveMeta(m);}
-function showGate(){gate.hidden=false;}function hideGate(){gate.hidden=true;}
-function backup(){try{var o={product:'Meal Diary',createdAt:new Date().toISOString(),localStorage:{}};for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(eligible(k))o.localStorage[k]=localStorage.getItem(k);}var b=new Blob([JSON.stringify(o,null,2)],{type:'application/json'}),a=document.createElement('a'),u=URL.createObjectURL(b);a.href=u;a.download='meal-diary-local-backup-'+new Date().toISOString().slice(0,10)+'.json';a.click();setTimeout(function(){URL.revokeObjectURL(u)},1500);say('Backup download started. Keep this file somewhere safe.');}catch(e){say('Could not create backup: '+e.message);}}
-function localRows(){var out=[];for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(eligible(k))out.push({data_key:k,data_value:localStorage.getItem(k)});}return out;}
-function parsed(v){try{return JSON.parse(v);}catch(e){return v;}}
-function timeValue(v){if(!v)return null;var n=typeof v==='number'?v:Date.parse(v);return Number.isFinite(n)&&n>0?new Date(n).toISOString():null;}function updatedStampOf(o,fallback){if(o&&typeof o==='object'){var v=timeValue(o.updatedAt||o.updated_at||o.modifiedAt||o.modified_at||o.savedAt);if(v)return v;}return fallback||new Date(0).toISOString();}function createdStampOf(o,fallback){if(o&&typeof o==='object'){var v=timeValue(o.createdAt||o.created_at);if(v)return v;}return fallback||new Date(0).toISOString();}
-function splitValue(key,value,fallback){
- var x=parsed(value),out=[];
- if(Array.isArray(x)&&x.length>0&&x.every(function(v){return v&&typeof v==='object'&&!Array.isArray(v)&&v.id!==undefined&&v.id!==null;})){
-  x.forEach(function(v){out.push({id:String(v.id),data:v,createdAt:createdStampOf(v,fallback),updatedAt:updatedStampOf(v,fallback),deleted:!!v.is_deleted||!!v.isDeleted});});
- }else if(x&&typeof x==='object'&&!Array.isArray(x)){
-  var keys=Object.keys(x);
-  var dateMap=/dailyDietRatings|waterIntake|basics\.completions/.test(key);
-  var keyedMap=dateMap||keys.length>0&&keys.every(function(k){return x[k]&&typeof x[k]==='object';});
-  if(keyedMap){keys.forEach(function(k){var v=x[k];out.push({id:String(k),data:v,createdAt:createdStampOf(v,fallback),updatedAt:updatedStampOf(v,fallback),deleted:false});});}
-  else out.push({id:'__value__',data:x,createdAt:createdStampOf(x,fallback),updatedAt:updatedStampOf(x,fallback),deleted:false});
- }else out.push({id:'__value__',data:x,createdAt:fallback||new Date(0).toISOString(),updatedAt:fallback||new Date(0).toISOString(),deleted:false});
- return out;
-}
-function rowKey(k,id){return k+'\u0000'+id;}
-function assemble(records){var groups={};records.forEach(function(r){if(!groups[r.collection_key])groups[r.collection_key]=[];groups[r.collection_key].push(r);});var result={};Object.keys(groups).forEach(function(k){var rs=groups[k].filter(function(r){return !r.is_deleted;});if(!rs.length){result[k]=null;return;}if(rs.length===1&&rs[0].record_id==='__value__'){result[k]=decodeRecordData(rs[0].record_data);return;}var dateMap=/dailyDietRatings|waterIntake|basics\.completions/.test(k);var isArray=rs.some(function(r){return r.record_id!=='__value__'&&r.record_data&&typeof r.record_data==='object'&&r.record_data.id!==undefined;});if(isArray){result[k]=rs.map(function(r){return decodeRecordData(r.record_data);});}else{var o={};rs.forEach(function(r){o[r.record_id]=decodeRecordData(r.record_data);});result[k]=o;}});return result;}
-function parseTime(v){var n=Date.parse(v||'');return Number.isFinite(n)?n:0;}
-function encodeRecordData(v){return v===null||typeof v==='undefined'?{__mealDiaryNullValue:true}:v;}function decodeRecordData(v){return v&&typeof v==='object'&&!Array.isArray(v)&&v.__mealDiaryNullValue===true?null:v;}
-async function putRecord(k,r){var args={p_collection_key:k,p_record_id:String(r.id||'__value__'),p_record_data:r.deleted?null:encodeRecordData(r.data),p_created_at:r.createdAt||r.updatedAt||new Date(0).toISOString(),p_updated_at:r.updatedAt||new Date().toISOString(),p_is_deleted:!!r.deleted,p_device_id:deviceId};var res=await client.rpc('upsert_app_sync_record',args);if(res.error&&res.error.code==='PGRST202'){await new Promise(function(resolve){setTimeout(resolve,1200);});res=await client.rpc('upsert_app_sync_record',args);}if(res.error)throw res.error;return res.data;}
-var deviceId='';try{deviceId=localStorage.getItem('mealDiary.syncDeviceId.v1')||'';if(!deviceId){deviceId=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():'device-'+Date.now()+'-'+Math.random().toString(36).slice(2);localStorage.setItem('mealDiary.syncDeviceId.v1',deviceId);}}catch(e){deviceId='device-'+Date.now();}
-function collectLocal(){var all=[];localRows().forEach(function(row){var meta=readMeta()[row.data_key]||{},fallback=meta.updatedAt||new Date(0).toISOString();splitValue(row.data_key,row.data_value,fallback).forEach(function(r){all.push({collection_key:row.data_key,record_id:r.id,record_data:r.data,created_at:r.createdAt,updated_at:r.updatedAt,is_deleted:r.deleted,device_id:deviceId});});});return all;}
-function expandLegacy(row){if(!row||!eligible(row.data_key))return [];if(row.is_deleted)return [{collection_key:row.data_key,record_id:'__value__',record_data:null,created_at:row.updated_at,updated_at:row.updated_at,is_deleted:true}];var raw=typeof row.data_value==='string'?row.data_value:JSON.stringify(row.data_value);return splitValue(row.data_key,raw,row.updated_at).map(function(r){return {collection_key:row.data_key,record_id:r.id,record_data:r.data,created_at:r.createdAt,updated_at:r.updatedAt||row.updated_at,is_deleted:r.deleted};});}
-async function initialSync(){
- if(restoreInProgress||lockActive()){stage('Normal sync paused for authoritative backup restore.');return false;}
- if(syncing||!user)return false;
- if(!navigator.onLine){offline=true;if(window.refreshMealDiarySettings)window.refreshMealDiarySettings();stage('Offline. Changes remain saved locally until connection returns.');return false;}
- offline=false;if(window.refreshMealDiarySettings)window.refreshMealDiarySettings();syncing=true;syncStartedAt=Date.now();syncLog=[];var bd=document.getElementById('mdCloudBreakdown');if(bd){bd.style.display='none';bd.innerHTML='';}var sbd=document.getElementById('settingsSyncBreakdown');if(sbd)sbd.innerHTML='';var slog=document.getElementById('settingsSyncLog');if(slog)slog.textContent='Starting sync diagnostics…';var sel=document.getElementById('settingsSyncElapsed');if(sel)sel.textContent='0s elapsed';if(!settingsSyncMode)showGate();
- var counts={cloud:0,legacy:0,local:0,uploaded:0,downloaded:0,applied:0};
- function progress(label,n,total){var elapsed=Math.round((Date.now()-syncStartedAt)/1000);stage(label+' '+n+'/'+total+' · '+elapsed+'s elapsed');}
- try{
-  stage('Step 1/6 · Connecting to Supabase…');
-  var cloudRes=await timed(client.from(RECORDS).select('collection_key,record_id,record_data,created_at,updated_at,is_deleted,device_id'), 'Reading cloud records',25000);
-  if(cloudRes.error)throw cloudRes.error;
-  var cloud=(cloudRes.data||[]).filter(function(r){return r.record_id!=='__legacy_snapshot__';});counts.cloud=cloud.length;
-  detail('Cloud records found: '+counts.cloud);
-  stage('Step 2/6 · Checking older cloud backups…');
-  var legacyRes=await timed(client.from(TABLE).select('data_key,data_value,is_deleted,updated_at'),'Reading legacy cloud data',25000);
-  if(legacyRes.error)throw legacyRes.error;
-  var has={};cloud.forEach(function(r){has[r.collection_key]=true;});
-  var legacyToCopy=[];for(var li=0;li<(legacyRes.data||[]).length;li++){var old=legacyRes.data[li];if(!eligible(old.data_key)||has[old.data_key])continue;var expanded=expandLegacy(old);expanded.forEach(function(r){legacyToCopy.push({key:old.data_key,row:r});});has[old.data_key]=true;}
-  counts.legacy=legacyToCopy.length;detail('Legacy snapshot records to preserve: '+counts.legacy);
-  for(var ei=0;ei<legacyToCopy.length;ei++){assertSyncAllowed();progress('Step 2/6 · Preserving old cloud data',ei+1,legacyToCopy.length);await timed(putRecord(legacyToCopy[ei].key,legacyToCopy[ei].row),'Preserving legacy record '+(ei+1),25000);}
-  stage('Step 3/6 · Reading this device’s records…');
-  var local=collectLocal();counts.local=local.length;showBreakdown(local);detail('Local records found: '+counts.local+' across '+Object.keys(local.reduce(function(a,r){a[sectionForKey(r.collection_key)]=1;return a;},{})).length+' sections.');
-  for(var i=0;i<local.length;i++){assertSyncAllowed();var lr=local[i];progress('Step 4/6 · '+sectionForKey(lr.collection_key)+' · Uploading local records',i+1,local.length);await timed(putRecord(lr.collection_key,{id:lr.record_id,data:lr.record_data,createdAt:lr.created_at,updatedAt:lr.updated_at,deleted:lr.is_deleted}),'Uploading record '+(i+1),25000);counts.uploaded++;}
-  assertSyncAllowed();stage('Step 5/6 · Downloading merged cloud records…');
-  var finalRes=await timed(client.from(RECORDS).select('collection_key,record_id,record_data,created_at,updated_at,is_deleted,device_id'),'Downloading merged records',25000);
-  if(finalRes.error)throw finalRes.error;
-  counts.downloaded=(finalRes.data||[]).length;detail('Merged cloud rows downloaded: '+counts.downloaded);
-  stage('Step 6/6 · Applying merged records to this device…');
-  var grouped=assemble(finalRes.data||[]);var keys=Object.keys(grouped).filter(eligible);suppress=true;
-  try{for(var gi=0;gi<keys.length;gi++){var k=keys[gi],val=grouped[k];if(val===null)originalRemove.call(localStorage,k);else originalSet.call(localStorage,k,JSON.stringify(val));var m=readMeta();m[k]={updatedAt:new Date().toISOString(),deleted:val===null};saveMeta(m);counts.applied++;progress('Applying merged collections',counts.applied,keys.length);}}
-  finally{suppress=false;}
-  subscribe();offline=false;if(!settingsSyncMode)hideGate();say('Sync completed successfully. Uploaded '+counts.uploaded+' records, downloaded '+counts.downloaded+' cloud rows, and applied '+counts.applied+' collections.');detail('Sync completed. Uploaded '+counts.uploaded+', downloaded '+counts.downloaded+' cloud rows, applied '+counts.applied+' collections.');return true;
- }catch(e){var msg=e&&e.message?e.message:String(e);stage('SYNC FAILED · '+msg);detail('Progress: cloud '+counts.cloud+', legacy '+counts.legacy+', local '+counts.local+', uploaded '+counts.uploaded+', downloaded '+counts.downloaded+', applied '+counts.applied+'.');detail('Elapsed: '+Math.round((Date.now()-syncStartedAt)/1000)+' seconds. Local data was not intentionally cleared.');return false;
- }finally{syncing=false;if(window.refreshMealDiarySettings)window.refreshMealDiarySettings();}
-}
-function schedule(k){if(suppress||!eligible(k))return;markLocal(k,false);}
-Storage.prototype.setItem=function(k,v){originalSet.call(this,k,v);if(this===localStorage&&String(k)!==RESTORE_LOCK_KEY)schedule(String(k));};
-Storage.prototype.removeItem=function(k){var key=String(k);originalRemove.call(this,k);if(this===localStorage&&eligible(key)&&!suppress)markLocal(key,true);};
-async function applyRemote(row){return;}
-function subscribe(){/* Manual transfer mode: no background realtime writes or downloads. */}
-function init(){detail('INIT · Checking that the Supabase client library is available…');if(!window.supabase||!window.supabase.createClient){say('Cloud library did not load. Check internet and reload.');detail('INIT ERROR · Supabase JavaScript library is unavailable.');return;}detail('INIT · Supabase library loaded. Creating cloud client…');client=window.supabase.createClient(SUPABASE_URL,KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});detail('INIT · Cloud client created. Checking for an existing saved session…');timed(client.auth.getSession(),'Saved-session check',20000).then(function(r){if(r.error)throw r.error;if(r.data.session){user=r.data.session.user;offline=false;subscribe();say('Existing cloud session found. Opening Meal Diary.');detail('INIT · Existing session found for '+(user.email||'authenticated account')+'.');detail('INIT · Cloud session restored; opening the app without running a merge sync.');hideGate();if(window.refreshMealDiarySettings)window.refreshMealDiarySettings();}else{say('Cloud connection ready. Sign in to continue.');detail('INIT · No saved session found. Ready for sign-in.');showGate();}}).catch(function(e){say('Session check failed: '+e.message);detail('INIT ERROR · '+e.message);showGate();});client.auth.onAuthStateChange(function(event,session){if(session&&session.user){user=session.user;offline=false;if(channel===null)subscribe();if(window.refreshMealDiarySettings)window.refreshMealDiarySettings();if(event==='SIGNED_IN')setTimeout(function(){if(window.refreshMealDiarySettings)window.refreshMealDiarySettings();say('Signed in successfully. Opening Meal Diary.');detail('AUTH · Session active; opening the app.');hideGate();},0);}else{user=null;if(channel){client.removeChannel(channel);channel=null;}showGate();if(window.refreshMealDiarySettings)window.refreshMealDiarySettings();}});}
-var signInBtn=document.getElementById('mdCloudSignIn'),signUpBtn=document.getElementById('mdCloudSignUp'),submit=document.getElementById('mdCloudSubmit');
-function mode(v){signup=v;signInBtn.setAttribute('aria-pressed',String(!v));signUpBtn.setAttribute('aria-pressed',String(v));submit.textContent=v?'Create account':'Sign in';document.getElementById('mdCloudPassword').autocomplete=v?'new-password':'current-password';}
-signInBtn.addEventListener('click',function(){mode(false);});signUpBtn.addEventListener('click',function(){mode(true);});
-form.addEventListener('submit',async function(e){e.preventDefault();if(!client){say('Cloud connection is not ready.');detail('AUTH ERROR · Supabase client has not initialized. Check whether the Supabase JavaScript library loaded.');return;}submit.disabled=true;var started=Date.now(),label=signup?'account creation':'sign-in';say(signup?'Creating account…':'Signing in…');detail('AUTH · Request started for '+label+'.');detail('AUTH · Sending credentials securely to the configured Supabase project; password is not displayed or logged.');try{var email=document.getElementById('mdCloudEmail').value.trim(),password=document.getElementById('mdCloudPassword').value;var request=signup?client.auth.signUp({email:email,password:password}):client.auth.signInWithPassword({email:email,password:password});var r=await timed(request,signup?'Account creation request':'Sign-in request',30000);detail('AUTH · Server responded after '+Math.round((Date.now()-started)/1000)+'s.');if(r.error)throw r.error;if(signup&&!r.data.session){say('Account created. Check your email, then sign in.');detail('AUTH · Account created, but no session was returned. Email confirmation may be required.');}else if(r.data.session){user=r.data.session.user;offline=false;subscribe();say('Signed in successfully. Opening Meal Diary.');detail('AUTH · Session received for '+(user.email||'authenticated account')+'.');detail('AUTH · Cloud session active; opening the app without an automatic merge sync.');hideGate();if(window.refreshMealDiarySettings)window.refreshMealDiarySettings();}else{say('Account request completed, but no session was returned.');detail('AUTH · No session in response. Check email confirmation and Supabase Auth settings.');}}catch(err){var message=err&&err.message?err.message:String(err);say('Sign-in failed: '+message);detail('AUTH ERROR · '+message);if(/timed out/i.test(message))detail('AUTH · The request did not receive a response within 30 seconds. Check internet access, VPN/DNS filtering, and Supabase service availability, then retry.');else detail('AUTH · The server returned an error. Check the message above; common causes include incorrect credentials, unconfirmed email, or Auth configuration.');}finally{submit.disabled=false;}});
-document.getElementById('mdCloudBackup').addEventListener('click',backup);document.getElementById('mdCloudOffline').addEventListener('click',function(){offline=true;hideGate();var b=document.getElementById('mdCloudBadge');if(!b){b=document.createElement('div');b.id='mdCloudBadge';document.body.appendChild(b);}b.textContent='Offline · stored on this device';});
-// Do not launch a normal merge-sync automatically on startup, sign-in, tab focus, or reconnect.
-// This leaves the user free to perform an authoritative backup restore before any merge can run.
-window.addEventListener('storage',function(e){if(e.key===RESTORE_LOCK_KEY&&e.newValue){Object.keys(timers).forEach(function(k){clearTimeout(timers[k]);delete timers[k];});say('Sync paused by an authoritative restore in another Meal Diary tab.');}});
-window.addEventListener('online',function(){if(user&&window.refreshMealDiarySettings)window.refreshMealDiarySettings();});document.addEventListener('visibilitychange',function(){if(!document.hidden&&user&&window.refreshMealDiarySettings)window.refreshMealDiarySettings();});if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
-window.mealDiaryCloudSync={status:function(){return {signedIn:!!user,email:user&&user.email,offline:offline,syncing:syncing,restoring:restoreInProgress||lockActive()};},backup:backup,syncNow:async function(){if(restoreInProgress||lockActive()){say('Sync is paused while an authoritative restore is in progress.');return false;}if(!user){showGate();say('Sign in to synchronise.');return false;}if(!navigator.onLine){offline=true;if(window.refreshMealDiarySettings)window.refreshMealDiarySettings();say('Offline. Changes remain saved locally.');return false;}offline=false;return initialSync();},pushLocalToCloud:async function(){return window.mealDiaryCloudSync.uploadToCloud();},
- restoreLocalBackup:async function(raw){
-  if(!restoreInProgress){setRestoreLock();}
-  if(!user||!client)throw new Error('Sign in to the cloud account before restoring.');
-  if(!navigator.onLine)throw new Error('An internet connection is required. Your current data has not been changed.');
-  // Wait for any already-running sync operation to reach its cancellation checkpoint.
-  var waitUntil=Date.now()+30000;while(syncing&&Date.now()<waitUntil)await new Promise(function(resolve){setTimeout(resolve,100)});if(syncing)throw new Error('A previous sync is still finishing. Restore was not started; keep this tab open and retry once syncing stops.');
-  Object.keys(timers).forEach(function(k){clearTimeout(timers[k]);delete timers[k];});
-  if(!raw||typeof raw!=='object'||Array.isArray(raw))throw new Error('The selected file is not a valid Meal Diary backup.');
-  // Accept both Cloud Sync localStorage backups and the regular in-app JSON export
-  // used by older Meal Diary versions (app/version/records/financeTransactions...).
-  if((!raw.localStorage||typeof raw.localStorage!=='object'||Array.isArray(raw.localStorage))&&raw.app==='Meal Diary'){
-   var legacyMap={
-    records:'mealDiary.sample.v2',plannedFood:'mealDiary.plannedFood.v1',sleepRecords:'mealDiary.sleepRecords.v1',activeSleep:'mealDiary.activeSleep.v1',
-    exerciseRecords:'mealDiary.exerciseRecords.v1',activeFitness:'mealDiary.fitness.active.v1',studySessions:'mealDiary.studySessions.v1',activeStudy:'mealDiary.studyActive.v1',
-    mindfulnessSessions:'mealDiary.meditation.records.v1',activeMeditation:'mealDiary.meditation.active.v1',journalEntries:'mealDiary.journal.entries.v1',
-    journalingSessions:'mealDiary.journaling.sessions.v1',activeJournaling:'mealDiary.journaling.active.v1',dailyDietRatings:'mealDiary.dailyDietRatings.v1',
-    waterIntake:'mealDiary.waterIntake.v1',foodDateTimestamps:'mealDiary.food.dateTimestamps.v1',financeTransactions:'mealDiary.finance.transactions.v1',
-    financeSavings:'mealDiary.finance.savings.v1',financeGoals:'mealDiary.finance.goals.v1',financeCategories:'mealDiary.finance.categories.v1',
-    financeCategoryIcons:'mealDiary.finance.categoryIcons.v1',financeInvestments:'mealDiary.finance.investments.v1',basicsTasks:'mealDiary.basics.tasks.v1',
-    basicsCompletions:'mealDiary.basics.completions.v1',basicsCompletionTimestamps:'mealDiary.basics.completionTimestamps.v1',
-    basicsTaskRewards:'mealDiary.finance.basicsTaskRewards.v1',performanceRewards:'mealDiary.finance.rewards.v1'
-   };
-   var converted={};Object.keys(legacyMap).forEach(function(field){if(Object.prototype.hasOwnProperty.call(raw,field))converted[legacyMap[field]]=JSON.stringify(raw[field]);});
-   if(!Object.keys(converted).length)throw new Error('This older Meal Diary backup contains no recognised data fields. Nothing was changed.');
-   raw={product:'Meal Diary',createdAt:raw.createdAt||raw.exportedAt||null,localStorage:converted};
-  }
-  if(raw.product!=='Meal Diary'||!raw.localStorage||typeof raw.localStorage!=='object'||Array.isArray(raw.localStorage))throw new Error('This is not a recognised Meal Diary backup. Choose a regular in-app JSON export or a Cloud Sync local backup.');
-  var incoming=raw.localStorage;
-  // A restored backup's daily ratings are already on the 10-point scale.
-  // Prevent the first-load legacy migration from doubling values <= 5.
-  if(Object.prototype.hasOwnProperty.call(incoming,'mealDiary.dailyDietRatings.v1'))incoming['mealDiary.dailyDietRatings.scale10']='1';
-  var keys=Object.keys(incoming);
-  if(!keys.length)throw new Error('The selected backup contains no synced data. Nothing was changed.');
-  var invalid=keys.filter(function(k){return !eligible(k)||typeof incoming[k]!=='string';});
-  if(invalid.length)throw new Error('The backup contains unsupported or invalid local data keys. Nothing was changed.');
-  // Validate every JSON value before touching either local storage or cloud.
-  keys.forEach(function(k){try{JSON.parse(incoming[k]);}catch(e){throw new Error('Invalid JSON in backup key: '+k);}});
-  var localSnapshot={};for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);localSnapshot[k]=localStorage.getItem(k);}
-  var cloudSnapshot=await timed(client.from(RECORDS).select('collection_key,record_id,record_data,created_at,updated_at,is_deleted,device_id'),'Creating cloud recovery snapshot',30000);
-  if(cloudSnapshot.error)throw cloudSnapshot.error;
-  var localRecovery={product:'Meal Diary',createdAt:new Date().toISOString(),localStorage:{}};
-  Object.keys(localSnapshot).forEach(function(k){if(eligible(k))localRecovery.localStorage[k]=localSnapshot[k];});
-  var blob=new Blob([JSON.stringify(localRecovery,null,2)],{type:'application/json'}),a=document.createElement('a'),url=URL.createObjectURL(blob);a.href=url;a.download='meal-diary-pre-restore-recovery-'+new Date().toISOString().slice(0,10)+'.json';a.click();setTimeout(function(){URL.revokeObjectURL(url);},2000);
-  var restoreRows=[];keys.forEach(function(k){splitValue(k,incoming[k],new Date().toISOString()).forEach(function(r){restoreRows.push({collection_key:k,record_id:r.id,record_data:encodeRecordData(r.data),created_at:r.createdAt||new Date().toISOString(),is_deleted:!!r.deleted});});});
-  stage('Restoring selected backup · '+restoreRows.length+' records…');
-  var rpc=await timed(client.rpc('restore_app_sync_snapshot',{p_records:restoreRows,p_device_id:deviceId}),'Applying authoritative cloud restore',90000);
-  if(rpc.error)throw rpc.error;
-  if(!rpc.data||rpc.data.status!=='complete')throw new Error('Supabase did not confirm completion. Local data was not replaced.');
-  try{
-   suppress=true;
-   var current=[];for(var j=0;j<localStorage.length;j++)current.push(localStorage.key(j));
-   current.forEach(function(k){if(eligible(k)&&!Object.prototype.hasOwnProperty.call(incoming,k))originalRemove.call(localStorage,k);});
-   keys.forEach(function(k){originalSet.call(localStorage,k,incoming[k]);});
-   var meta={};keys.forEach(function(k){meta[k]={updatedAt:new Date().toISOString(),deleted:false};});saveMeta(meta);
-  }catch(localErr){
-   try{Object.keys(localSnapshot).forEach(function(k){originalSet.call(localStorage,k,localSnapshot[k]);});}catch(rollbackErr){}
-   throw new Error('Cloud restore completed, but local replacement failed. Your pre-restore recovery file was downloaded; keep this device offline and contact support before syncing. '+localErr.message);
-  }finally{suppress=false;}
-  subscribe();offline=false;
-  return {restored:restoreRows.length,cloudRowsArchived:(cloudSnapshot.data||[]).length};
- },
- uploadToCloud:async function(){
-  if(!user||!client)throw new Error('Sign in before uploading.');if(!navigator.onLine)throw new Error('Internet connection required. Local data has not been changed.');if(syncing||restoreInProgress||lockActive())throw new Error('Another cloud operation is already running.');
-  setRestoreLock();syncing=true;syncStartedAt=Date.now();syncLog=[];var rows=collectLocal();if(!rows.length){syncing=false;releaseRestoreLock();throw new Error('No Meal Diary records were found on this device. Cloud data was not changed.');}
-  try{
-   stage('Preparing upload · '+rows.length+' local records…');showBreakdown(rows);
-   var before=await timed(client.from(RECORDS).select('collection_key,record_id,record_data,created_at,updated_at,is_deleted,device_id'),'Checking existing cloud data',30000);if(before.error)throw before.error;
-   if((before.data||[]).length){var oldCloud=assemble(before.data),oldLocal={};Object.keys(oldCloud).filter(eligible).forEach(function(k){if(oldCloud[k]!==null)oldLocal[k]=JSON.stringify(oldCloud[k]);});var cloudBackup={product:'Meal Diary',createdAt:new Date().toISOString(),localStorage:oldLocal};var cb=new Blob([JSON.stringify(cloudBackup,null,2)],{type:'application/json'}),ca=document.createElement('a'),cu=URL.createObjectURL(cb);ca.href=cu;ca.download='meal-diary-before-cloud-upload-'+new Date().toISOString().slice(0,10)+'.json';ca.click();setTimeout(function(){URL.revokeObjectURL(cu);},2000);detail('Recovery backup of the existing cloud dataset downloaded before replacement.');}
-   var payload=rows.map(function(r){return {collection_key:r.collection_key,record_id:r.record_id,record_data:encodeRecordData(r.record_data),created_at:r.created_at||r.updated_at||new Date().toISOString(),is_deleted:!!r.is_deleted};});
-   stage('Uploading device data · '+payload.length+' records…');detail('The cloud dataset will be replaced; no cloud records will be merged into this device.');
-   var result=await timed(client.rpc('restore_app_sync_snapshot',{p_records:payload,p_device_id:deviceId}),'Replacing cloud dataset',120000);if(result.error)throw result.error;if(!result.data||result.data.status!=='complete')throw new Error('Supabase did not confirm the cloud replacement.');
-   stage('Upload complete · '+payload.length+' records now stored in cloud.');detail('Previous cloud rows archived: '+(before.data||[]).length+'. This device was not changed.');return {uploaded:payload.length,archived:(before.data||[]).length};
-  }finally{syncing=false;releaseRestoreLock();if(window.refreshMealDiarySettings)window.refreshMealDiarySettings();}
- },
- restoreFromCloud:async function(){
-  if(!user||!client)throw new Error('Sign in before restoring from cloud.');if(!navigator.onLine)throw new Error('Internet connection required. Local data has not been changed.');if(syncing||restoreInProgress||lockActive())throw new Error('Another cloud operation is already running.');
-  setRestoreLock();syncing=true;syncStartedAt=Date.now();syncLog=[];
-  try{
-   stage('Reading cloud dataset…');var res=await timed(client.from(RECORDS).select('collection_key,record_id,record_data,created_at,updated_at,is_deleted,device_id'),'Downloading cloud dataset',60000);if(res.error)throw res.error;
-   var cloud=(res.data||[]).filter(function(r){return r.record_id!=='__legacy_snapshot__';});
-   var legacy=await timed(client.from(TABLE).select('data_key,data_value,is_deleted,updated_at'),'Checking older cloud collections',30000);if(legacy.error)throw legacy.error;
-   var have={};cloud.forEach(function(r){have[r.collection_key]=true;});(legacy.data||[]).forEach(function(old){if(eligible(old.data_key)&&!have[old.data_key]){expandLegacy(old).forEach(function(r){cloud.push({collection_key:r.collection_key,record_id:r.record_id,record_data:encodeRecordData(r.record_data),created_at:r.created_at,updated_at:r.updated_at,is_deleted:r.is_deleted});});have[old.data_key]=true;}});
-   if(!cloud.length)throw new Error('The cloud account contains no Meal Diary records. Nothing on this device was changed.');
-   var grouped=assemble(cloud),incoming={};Object.keys(grouped).filter(eligible).forEach(function(k){if(grouped[k]!==null)incoming[k]=JSON.stringify(grouped[k]);});
-   if(!Object.keys(incoming).length)throw new Error('The cloud dataset contains no restorable Meal Diary collections. Nothing was changed.');
-   var snapshot={};for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(eligible(k))snapshot[k]=localStorage.getItem(k);}
-   var recovery={product:'Meal Diary',createdAt:new Date().toISOString(),localStorage:snapshot};var blob=new Blob([JSON.stringify(recovery,null,2)],{type:'application/json'}),a=document.createElement('a'),u=URL.createObjectURL(blob);a.href=u;a.download='meal-diary-before-cloud-restore-'+new Date().toISOString().slice(0,10)+'.json';a.click();setTimeout(function(){URL.revokeObjectURL(u);},2000);
-   stage('Replacing local data · '+Object.keys(incoming).length+' collections…');suppress=true;
-   try{var current=[];for(var j=0;j<localStorage.length;j++)current.push(localStorage.key(j));current.forEach(function(k){if(eligible(k)&&!Object.prototype.hasOwnProperty.call(incoming,k))originalRemove.call(localStorage,k);});Object.keys(incoming).forEach(function(k){originalSet.call(localStorage,k,incoming[k]);});var meta={};Object.keys(incoming).forEach(function(k){meta[k]={updatedAt:new Date().toISOString(),deleted:false};});saveMeta(meta);}catch(err){Object.keys(snapshot).forEach(function(k){originalSet.call(localStorage,k,snapshot[k]);});throw new Error('Cloud data was downloaded, but local replacement failed. Recovery backup was downloaded. '+err.message);}finally{suppress=false;}
-   stage('Restore complete · '+cloud.length+' cloud records applied to this device.');detail('Cloud was not modified. Local synced data was replaced; device-only settings were preserved.');return {restored:cloud.length,collections:Object.keys(incoming).length};
-  }finally{syncing=false;releaseRestoreLock();if(window.refreshMealDiarySettings)window.refreshMealDiarySettings();}
- },
- signOut:async function(){if(!client)return false;var r=await client.auth.signOut();if(r.error)throw r.error;return true;},signIn:showGate};
-window.refreshMealDiarySettings=function(){var s=window.mealDiaryCloudSync.status(),se=document.getElementById('settingsCloudStatus'),ae=document.getElementById('settingsAccount'),dot=document.getElementById('settingsCloudDot'),up=document.getElementById('settingsUploadCloud'),down=document.getElementById('settingsRestoreCloud'),msg=document.getElementById('settingsSyncMessage');if(se)se.textContent=s.syncing?'Cloud transfer in progress…':(s.signedIn?(s.offline?'Signed in · Offline':'Signed in · Ready for upload or restore'):'Not signed in');if(ae)ae.textContent=s.signedIn?s.email:'No account connected';if(dot)dot.className='settingsDot '+(s.signedIn&&!s.offline?'online':(s.offline?'offline':''));if(up)up.disabled=!s.signedIn||s.syncing;if(down)down.disabled=!s.signedIn||s.syncing;if(msg&&!s.syncing)msg.textContent=s.signedIn?(s.offline?'Offline. Connect to the internet before uploading or restoring.':'Automatic sync is off. Choose one direction for each transfer.'):'Sign in to use cloud upload and restore.';};
-var restoreButtons=[document.getElementById('settingsRestoreBackup'),document.getElementById('mdCloudRestore')].filter(Boolean),restoreInputs=[document.getElementById('settingsRestoreFile'),document.getElementById('mdCloudRestoreFile')].filter(Boolean);
-function startRestore(input,button){if(!user){showGate();say('Sign in before restoring a backup.');return;}if(restoreInProgress){say('A restore is already in progress.');return;}setRestoreLock();Object.keys(timers).forEach(function(k){clearTimeout(timers[k]);delete timers[k];});say('Sync paused. Choose the backup file to restore.');input.click();}
-function handleRestoreFile(input,button){input.addEventListener('change',function(){var file=input.files&&input.files[0];if(!file)return;var reader=new FileReader();reader.onload=async function(){try{var data=JSON.parse(String(reader.result||''));var n=Object.keys(data&&data.localStorage||{}).length;var warning='AUTHORITATIVE RESTORE\n\nThis will replace all synced Meal Diary data in this cloud account and on this device with '+n+' backup data keys. Existing cloud records will be archived and removed records will remain as tombstones. Other devices will receive this restored version on their next sync. Device-only settings (alarms, App Blocker and camera settings) will not be changed.\n\nA recovery backup of this device will be downloaded first. Continue?';if(!confirm(warning))return;if(button){button.disabled=true;button.textContent='Restoring…';}settingsSyncMode=true;var result=await window.mealDiaryCloudSync.restoreLocalBackup(data);alert('Restore completed and confirmed by Supabase. '+result.restored+' records were restored. '+result.cloudRowsArchived+' previous cloud rows were archived. This app will now reload.');setTimeout(function(){window.location.reload();},400);}catch(err){alert('Restore failed: '+(err&&err.message?err.message:String(err))+'\n\nDo not run a normal sync until the status is understood.');}finally{if(button){button.disabled=false;button.textContent=button.id==='mdCloudRestore'?'Restore a local backup':'Restore a local backup first';}input.value='';settingsSyncMode=false;releaseRestoreLock();}};reader.onerror=function(){alert('Could not read the selected backup file.');input.value='';};reader.readAsText(file);});input.addEventListener('cancel',function(){releaseRestoreLock();say('Restore cancelled. Normal sync remains paused until you choose to sync.');});}
-restoreButtons.forEach(function(button){var input=button.id==='mdCloudRestore'?document.getElementById('mdCloudRestoreFile'):document.getElementById('settingsRestoreFile');if(input){button.addEventListener('click',function(){startRestore(input,button);});handleRestoreFile(input,button);}});
-document.addEventListener('click',function(e){if(e.target.closest('[data-settings-back]')){showView('dashboardView');return;}var up=e.target.closest('#settingsUploadCloud');if(up){var count=collectLocal().length;if(!confirm('UPLOAD THIS DEVICE TO CLOUD?\n\nThis will replace the entire cloud dataset with '+count+' records from this device. Existing cloud records will be archived. This device will not download or merge cloud data. A local recovery backup will be downloaded first. Continue?'))return;up.disabled=true;up.textContent='Uploading…';window.mealDiaryCloudSync.uploadToCloud().then(function(r){alert('Upload complete. '+r.uploaded+' records uploaded. '+r.archived+' previous cloud rows archived.');}).catch(function(err){alert('Upload failed: '+(err.message||err));}).finally(function(){up.textContent='↑  Upload this device to cloud';window.refreshMealDiarySettings();});return;}var down=e.target.closest('#settingsRestoreCloud');if(down){if(!confirm('RESTORE FROM CLOUD?\n\nThis will replace all synced data on this device with the cloud dataset. The cloud will not be changed. Device-only settings stay on this device. A recovery backup will be downloaded first. Continue?'))return;down.disabled=true;down.textContent='Restoring…';window.mealDiaryCloudSync.restoreFromCloud().then(function(r){alert('Restore complete. '+r.restored+' cloud records across '+r.collections+' collections were restored to this device. The app will reload.');setTimeout(function(){window.location.reload();},350);}).catch(function(err){alert('Restore failed: '+(err.message||err));}).finally(function(){down.textContent='↓  Restore from cloud to this device';window.refreshMealDiarySettings();});return;}if(e.target.closest('#settingsSignIn')){showGate();return;}if(e.target.closest('#settingsSignOut')){if(confirm('Sign out of your Meal Diary cloud account? Your data remains on this device and in the cloud.'))window.mealDiaryCloudSync.signOut().then(function(){window.refreshMealDiarySettings();}).catch(function(err){alert('Could not sign out: '+(err.message||err));});return;}});
-})();
-</script>
 <script id="journal-controller">
 (function(){
  'use strict';
  var RECORDS='mealDiary.journaling.sessions.v1',ACTIVE='mealDiary.journaling.active.v1',tick=null,selectedDate=null,editingId=null;
  function $(id){return document.getElementById(id)}
- function readRecords(){try{var x=JSON.parse(localStorage.getItem(RECORDS)||'[]');if(!Array.isArray(x))return [];var changed=false,stamp=new Date().toISOString();x=x.map(function(r){if(!r||typeof r!=='object')return r;var entry=Object.assign({},r);if(!entry.createdAt){entry.createdAt=entry.savedAt||entry.stoppedAt||stamp;entry.timestampSource='migration';changed=true;}if(!entry.updatedAt){entry.updatedAt=entry.savedAt||entry.stoppedAt||entry.createdAt;entry.timestampSource=entry.timestampSource||'migration';changed=true;}return entry;});if(changed)localStorage.setItem(RECORDS,JSON.stringify(x));return x}catch(e){return []}}
+ function readRecords(){try{var x=JSON.parse(localStorage.getItem(RECORDS)||'[]');return Array.isArray(x)?x:[]}catch(e){return []}}
  function saveRecords(rows){try{localStorage.setItem(RECORDS,JSON.stringify(rows));return true}catch(e){alert('Could not save this change. Device storage may be full.');return false}}
  function readActive(){try{return JSON.parse(localStorage.getItem(ACTIVE)||'null')}catch(e){return null}}
  function writeActive(x){try{if(x)localStorage.setItem(ACTIVE,JSON.stringify(x));else localStorage.removeItem(ACTIVE);return true}catch(e){alert('Could not save timer state. Device storage may be full.');return false}}
@@ -6777,7 +6421,7 @@ document.addEventListener('click',function(e){if(e.target.closest('[data-setting
       if(!startDate||!stopDate||duration===null||duration<=0){alert('Please enter valid start and stop times in 12-hour format, for example 08:30 AM and 09:15 AM.');return}
       if(duration>24*60*60000){alert('The session duration cannot exceed 24 hours.');return}
       if(stopDate<startDate)stopDate.setDate(stopDate.getDate()+1);
-      all[index].startedAt=startDate.toISOString();all[index].stoppedAt=stopDate.toISOString();all[index].durationMs=duration;all[index].createdAt=all[index].createdAt||all[index].savedAt||all[index].stoppedAt;all[index].updatedAt=new Date().toISOString();
+      all[index].startedAt=startDate.toISOString();all[index].stoppedAt=stopDate.toISOString();all[index].durationMs=duration;
       if(saveRecords(all)){editingId=null;render()}
    })};
    $('journalDayDetails').querySelectorAll('[data-cancel-edit]').forEach(function(btn){btn.addEventListener('click',function(){editingId=null;render()})});
@@ -6850,7 +6494,7 @@ document.addEventListener('click',function(e){if(e.target.closest('[data-setting
  function start(){var now=Date.now();if(!writeActive({status:'running',startedAt:now,sessionStartedAt:now,elapsedMs:0,date:dateKey(new Date(now))}))return;render();runTick()}
  function pause(){var a=readActive();if(!a||a.status!=='running')return;a.elapsedMs=elapsed(a);a.status='paused';a.startedAt=null;if(!writeActive(a))return;stopTick();render()}
  function resume(){var a=readActive();if(!a||a.status!=='paused')return;a.status='running';a.startedAt=Date.now();if(!writeActive(a))return;render();runTick()}
- function stop(){var a=readActive();if(!a)return;var now=Date.now(),duration=elapsed(a);if(duration>0){var all=readRecords(),originalStart=Number(a.sessionStartedAt)||Number(a.startedAt)||now;var completedAt=new Date(now).toISOString();all.push({id:'journal-session-'+now+'-'+Math.random().toString(36).slice(2,7),date:a.date||dateKey(new Date(originalStart)),startedAt:new Date(originalStart).toISOString(),stoppedAt:completedAt,durationMs:duration,savedAt:completedAt,createdAt:completedAt,updatedAt:completedAt});if(!saveRecords(all))return}writeActive(null);stopTick();render()}
+ function stop(){var a=readActive();if(!a)return;var now=Date.now(),duration=elapsed(a);if(duration>0){var all=readRecords(),originalStart=Number(a.sessionStartedAt)||Number(a.startedAt)||now;all.push({id:'journal-session-'+now+'-'+Math.random().toString(36).slice(2,7),date:a.date||dateKey(new Date(originalStart)),startedAt:new Date(originalStart).toISOString(),stoppedAt:new Date(now).toISOString(),durationMs:duration,savedAt:new Date().toISOString()});if(!saveRecords(all))return}writeActive(null);stopTick();render()}
  function runTick(){stopTick();tick=setInterval(function(){var a=readActive();if(!a||a.status!=='running'){stopTick();return}render()},1000)}
  function stopTick(){if(tick){clearInterval(tick);tick=null}}
  $('journalStartBtn').addEventListener('click',start);$('journalPauseBtn').addEventListener('click',pause);$('journalResumeBtn').addEventListener('click',resume);$('journalStopBtn').addEventListener('click',stop);
@@ -6984,8 +6628,6 @@ function date(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDat
 function stamp(d){return date(d)+'T'+pad(d.getHours())+':'+pad(d.getMinutes())+':'+pad(d.getSeconds())}
 function parse(s){var d=new Date(s);return isNaN(d.getTime())?null:d}
 function id(){return Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,9)}
-function meditationNow(){return new Date().toISOString()}
-function ensureMeditationTimestamps(r){if(!r||typeof r!=='object')return false;var changed=false;if(!r.createdAt){r.createdAt=meditationNow();r.createdAtSource='migration';changed=true;}if(!r.updatedAt){r.updatedAt=r.createdAt;changed=true;}return changed}
 function fmt(s){s=Math.max(0,Math.ceil(s));return pad(Math.floor(s/60))+':'+pad(s%60)}
 function duration(){var h=Number(hours.value),m=Number(minutes.value);return Number.isInteger(h)&&Number.isInteger(m)&&h>=0&&h<=23&&m>=0&&m<=59?(h*60+m)*60:0}
 function rem(){return !active?0:active.state==='paused'?Math.max(0,active.remainingMs):Math.max(0,active.endsAt-Date.now())}
@@ -7148,7 +6790,7 @@ function chart(){
 }
 
 function render(){clock.textContent=fmt(rem()/1000);var locked=!!active;hours.disabled=minutes.disabled=locked;document.querySelectorAll('[data-meditation-minutes]').forEach(function(b){b.disabled=locked});end.hidden=!locked;if(!active){status.textContent='YOUR MEDITATION SESSION';hint.textContent='Choose your time, then settle in.';start.textContent='▶ Begin meditation';$('meditationDial').classList.remove('isRunning','isPaused')}else if(active.state==='running'){status.textContent='Breathe gently';hint.textContent='Your session is in progress. Let thoughts pass without chasing them.';start.textContent='Ⅱ Pause meditation';$('meditationDial').classList.add('isRunning');$('meditationDial').classList.remove('isPaused')}else{status.textContent='Session paused';hint.textContent='Resume whenever you are ready.';start.textContent='▶ Resume meditation';$('meditationDial').classList.add('isPaused');$('meditationDial').classList.remove('isRunning')}}
-function finish(sound){if(!active)return;var a=active,elapsed=Math.max(1,Math.round(a.durationMs/1000)),st=parse(a.startedAt)||new Date();var completedAt=meditationNow();records.push({id:id(),date:a.date||date(st),startedAt:a.startedAt,seconds:elapsed,createdAt:completedAt,updatedAt:completedAt});if(!saveR()){records.pop();return}active=null;saveA();tickerStop();render();history();chart();status.textContent='Session complete';hint.textContent='Well done. Take a quiet moment before returning to your day.';if(sound)chime()}
+function finish(sound){if(!active)return;var a=active,elapsed=Math.max(1,Math.round(a.durationMs/1000)),st=parse(a.startedAt)||new Date();records.push({id:id(),date:a.date||date(st),startedAt:a.startedAt,seconds:elapsed,createdAt:new Date().toISOString()});if(!saveR()){records.pop();return}active=null;saveA();tickerStop();render();history();chart();status.textContent='Session complete';hint.textContent='Well done. Take a quiet moment before returning to your day.';if(sound)chime()}
 function tick(){if(!active)return;if(active.state==='running'&&rem()<=0){finish(true);return}render()}
 function closeEdit(){$('meditationEditPanel').hidden=true;editId=null}
 var meditationScoreCard=document.querySelector('#exerciseView .meditationScoreCard');
@@ -7162,7 +6804,7 @@ $('meditationScoreModalClose').addEventListener('click',closeMeditationScoreDeta
 $('meditationScoreModal').addEventListener('click',function(e){if(e.target===$('meditationScoreModal'))closeMeditationScoreDetails()});
 document.addEventListener('keydown',function(e){if(e.key==='Escape'&&$('meditationScoreModal').classList.contains('open'))closeMeditationScoreDetails()});
 start.addEventListener('click',function(){if(active&&active.state==='running'){active.remainingMs=rem();active.state='paused';saveA();tickerStop();render();return}if(active&&active.state==='paused'){active.state='running';active.endsAt=Date.now()+active.remainingMs;if(!saveA()){active.state='paused';alert('Could not save timer state.');return}try{var C=window.AudioContext||window.webkitAudioContext;if(C){audio=audio||new C();if(audio.state==='suspended')audio.resume().catch(function(){})}}catch(e){}render();tickerStop();ticker=setInterval(tick,250);return}var sec=duration();if(sec<1){alert('Enter a duration greater than zero.');return}var now=new Date();active={id:id(),state:'running',durationMs:sec*1000,remainingMs:sec*1000,endsAt:Date.now()+sec*1000,startedAt:stamp(now),date:date(now)};if(!saveA()){active=null;alert('Could not save timer. Check device storage.');return}try{var Ctx=window.AudioContext||window.webkitAudioContext;if(Ctx){audio=audio||new Ctx();if(audio.state==='suspended')audio.resume().catch(function(){})}}catch(e){}render();ticker=setInterval(tick,250)});
-end.addEventListener('click',function(){if(!active)return;if(!confirm('End and save this meditation session now?'))return;var elapsed=Math.floor((Number(active.durationMs)-rem())/1000);if(elapsed<1){alert('Meditate for at least one second before saving.');return}var a=active,st=parse(a.startedAt)||new Date();var completedAt=meditationNow();records.push({id:id(),date:a.date||date(st),startedAt:a.startedAt,seconds:elapsed,createdAt:completedAt,updatedAt:completedAt});if(!saveR()){records.pop();return}active=null;saveA();tickerStop();render();history();chart();status.textContent='Session saved';hint.textContent='Your session has been saved to history.'});
+end.addEventListener('click',function(){if(!active)return;if(!confirm('End and save this meditation session now?'))return;var elapsed=Math.floor((Number(active.durationMs)-rem())/1000);if(elapsed<1){alert('Meditate for at least one second before saving.');return}var a=active,st=parse(a.startedAt)||new Date();records.push({id:id(),date:a.date||date(st),startedAt:a.startedAt,seconds:elapsed,createdAt:new Date().toISOString()});if(!saveR()){records.pop();return}active=null;saveA();tickerStop();render();history();chart();status.textContent='Session saved';hint.textContent='Your session has been saved to history.'});
 document.querySelectorAll('[data-meditation-minutes]').forEach(function(b){b.addEventListener('click',function(){if(active)return;var n=Number(b.dataset.meditationMinutes);hours.value=Math.floor(n/60);minutes.value=n%60;render()})});
 [hours,minutes].forEach(function(el){el.addEventListener('input',function(){if(!active){var s=duration();clock.textContent=fmt(s);}})});
 document.querySelector('.meditationChartCard').addEventListener('click',function(e){
@@ -7185,12 +6827,11 @@ document.querySelector('.meditationChartCard').addEventListener('keydown',functi
  var point=e.target.closest('[data-meditation-date]');
  if(point&&(e.key==='Enter'||e.key===' ')){e.preventDefault();showMeditationDay(point.dataset.meditationDate)}
 });
-$('meditationSaveEdit').addEventListener('click',function(){if(!editId)return;var d=$('meditationEditDate').value,m=Number($('meditationEditMinutes').value),t=$('meditationEditTime').value;if(!d||!Number.isInteger(m)||m<1||m>1440||!t){alert('Enter a valid date, duration, and start time.');return}var before=records;records=records.map(function(r){return r.id===editId?Object.assign({},r,{date:d,seconds:m*60,startedAt:d+'T'+t+':00',updatedAt:meditationNow()}):r});if(saveR()){closeEdit();history();chart()}else records=before});
+$('meditationSaveEdit').addEventListener('click',function(){if(!editId)return;var d=$('meditationEditDate').value,m=Number($('meditationEditMinutes').value),t=$('meditationEditTime').value;if(!d||!Number.isInteger(m)||m<1||m>1440||!t){alert('Enter a valid date, duration, and start time.');return}var before=records;records=records.map(function(r){return r.id===editId?Object.assign({},r,{date:d,seconds:m*60,startedAt:d+'T'+t+':00'}):r});if(saveR()){closeEdit();history();chart()}else records=before});
 $('meditationCancelEdit').addEventListener('click',closeEdit);
 document.querySelectorAll('[data-meditation-range]').forEach(function(b){b.addEventListener('click',function(){range=b.dataset.meditationRange;try{localStorage.setItem(GK,range)}catch(e){}document.querySelectorAll('[data-meditation-range]').forEach(function(x){x.classList.toggle('active',x===b)});chart()})});
 document.addEventListener('visibilitychange',function(){if(!document.hidden)tick()});window.addEventListener('pageshow',tick);
 try{records=JSON.parse(localStorage.getItem(RK)||'[]');if(!Array.isArray(records))records=[]}catch(e){records=[]}
-var meditationTimestampMigrationChanged=false;records.forEach(function(r){if(ensureMeditationTimestamps(r))meditationTimestampMigrationChanged=true;});if(meditationTimestampMigrationChanged)saveR();
 try{active=JSON.parse(localStorage.getItem(AK)||'null');if(!active||!active.id||!['running','paused'].includes(active.state))active=null}catch(e){active=null}
 try{range=localStorage.getItem(GK)||'7'}catch(e){}
 document.querySelectorAll('[data-meditation-range]').forEach(function(b){b.classList.toggle('active',b.dataset.meditationRange===range)});
@@ -7209,12 +6850,6 @@ function savePlans(){try{localStorage.setItem(PLANNED_KEY,JSON.stringify(planned
 function isFutureDate(value){return !!value&&value>today();}
 var dailyDietRatings={};
 var waterIntake={},waterAmount=250;
-var foodDateTimestamps={dailyRatings:{},waterIntake:{}};
-try{var savedFoodDateTimestamps=JSON.parse(localStorage.getItem('mealDiary.food.dateTimestamps.v1')||'{}');if(savedFoodDateTimestamps&&typeof savedFoodDateTimestamps==='object'){foodDateTimestamps.dailyRatings=savedFoodDateTimestamps.dailyRatings&&typeof savedFoodDateTimestamps.dailyRatings==='object'?savedFoodDateTimestamps.dailyRatings:{};foodDateTimestamps.waterIntake=savedFoodDateTimestamps.waterIntake&&typeof savedFoodDateTimestamps.waterIntake==='object'?savedFoodDateTimestamps.waterIntake:{ };}}catch(e){}
-function saveFoodDateTimestamps(){try{localStorage.setItem('mealDiary.food.dateTimestamps.v1',JSON.stringify(foodDateTimestamps));return true;}catch(e){alert('Could not save Food timestamps. Device storage may be full.');return false;}}
-function touchFoodDateTimestamp(group,date){foodDateTimestamps[group][date]=new Date().toISOString();saveFoodDateTimestamps();}
-function ensureFoodTimestamps(item){if(!item||typeof item!=='object')return item;var changed=false,stamp=new Date().toISOString();if(!item.createdAt){item.createdAt=stamp;changed=true;}if(!item.updatedAt){item.updatedAt=item.createdAt||stamp;changed=true;}if(changed)item.createdAtSource='migration';return item;}
-function ensureDateTimestamps(group,values){var changed=false;Object.keys(values||{}).forEach(function(date){if(!foodDateTimestamps[group][date]){foodDateTimestamps[group][date]=new Date().toISOString();changed=true;}});if(changed)saveFoodDateTimestamps();}
 try{waterIntake=JSON.parse(localStorage.getItem('mealDiary.waterIntake.v1')||'{}')||{};}catch(e){waterIntake={};}
 try{if(localStorage.getItem('mealDiary.waterIntake.unit')!=='ml'){Object.keys(waterIntake).forEach(function(k){var old=Number(waterIntake[k]);if(Number.isFinite(old)&&old>=0)waterIntake[k]=Math.round(old)*250;});localStorage.setItem('mealDiary.waterIntake.v1',JSON.stringify(waterIntake));localStorage.setItem('mealDiary.waterIntake.unit','ml');}}catch(e){}
 try{var savedWaterAmount=Number(localStorage.getItem('mealDiary.waterAmount.v1'));if(savedWaterAmount===250||savedWaterAmount===400)waterAmount=savedWaterAmount;}catch(e){}
@@ -7226,7 +6861,6 @@ function saveDailyDietRatings(){try{localStorage.setItem('mealDiary.dailyDietRat
 function localDate(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
 function today(){return localDate(new Date());}
 function id(){return Date.now().toString(36)+'-'+Math.random().toString(36).slice(2);}
-function foodNow(){return new Date().toISOString();}
 function escapeHtml(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(records));return true;}catch(e){alert('Could not save in this browser. Please export a backup.');return false;}}
 function setFoodComposerOpen(open){var panel=$('foodFormPanel'),btn=$('addFoodToggle');if(!panel||!btn)return;panel.classList.toggle('collapsed',!open);btn.setAttribute('aria-expanded',open?'true':'false');btn.setAttribute('aria-label',open?'Close food entry form':'Add food entry');panel.setAttribute('aria-hidden',open?'false':'true');}
@@ -7320,7 +6954,6 @@ $('entries').addEventListener('click',function(e){
  var date=$('datePicker').value||today(),current=Math.max(0,Math.floor(Number(waterIntake[date])||0));
  if(btn.dataset.waterAction==='add')current+=waterAmount;else if(btn.dataset.waterAction==='remove')current=Math.max(0,current-waterAmount);
  if(current)waterIntake[date]=current;else delete waterIntake[date];
- touchFoodDateTimestamp('waterIntake',date);
  if(saveWaterIntake())render();
 });
 
@@ -7428,8 +7061,8 @@ $('timeConfirm').addEventListener('click',function(){
 $('foodForm').addEventListener('submit',function(e){
  e.preventDefault();var name=$('foodName').value.trim(),time=$('time').value,date=$('datePicker').value||today();
  if(!name||!time){alert('Please enter the food and time.');return;}
- if(editingPlan||isFutureDate(date)){var oldPlan=editingPlan?plannedRecords.find(function(r){return String(r.id)===String(editingPlan);}):null;var plan={id:editingPlan||id(),date:date,time:time,kind:$('kind').value,name:name,notes:$('notes').value.trim(),planned:true,createdAt:oldPlan&&oldPlan.createdAt?oldPlan.createdAt:foodNow(),updatedAt:foodNow()};if(oldPlan&&oldPlan.createdAtSource)plan.createdAtSource=oldPlan.createdAtSource;if(editingPlan)plannedRecords=plannedRecords.map(function(r){return String(r.id)===String(editingPlan)?plan:r;});else plannedRecords.push(plan);if(savePlans()){resetForm();render();}return;}
- var oldItem=editing?records.find(function(r){return r.id===editing;}):null;var item={id:editing||id(),date:date,time:time,kind:$('kind').value,name:name,notes:$('notes').value.trim(),rating:oldItem?Number(oldItem.rating||0):0,createdAt:oldItem&&oldItem.createdAt?oldItem.createdAt:foodNow(),updatedAt:foodNow()};if(oldItem&&oldItem.createdAtSource)item.createdAtSource=oldItem.createdAtSource;
+ if(editingPlan||isFutureDate(date)){var plan={id:editingPlan||id(),date:date,time:time,kind:$('kind').value,name:name,notes:$('notes').value.trim(),planned:true};if(editingPlan)plannedRecords=plannedRecords.map(function(r){return String(r.id)===String(editingPlan)?plan:r;});else plannedRecords.push(plan);if(savePlans()){resetForm();render();}return;}
+ var oldItem=editing?records.find(function(r){return r.id===editing;}):null;var item={id:editing||id(),date:date,time:time,kind:$('kind').value,name:name,notes:$('notes').value.trim(),rating:oldItem?Number(oldItem.rating||0):0};
  if(editing){records=records.map(function(r){return r.id===editing?item:r;});}else records.push(item);
  if(save()){resetForm();render();}
 });
@@ -7503,7 +7136,7 @@ $('entries').addEventListener('click',function(e){
  if(mealCopy){var mealToCopy=records.find(function(x){return String(x.id)===mealCopy.getAttribute('data-copy-meal');});if(mealToCopy)copyMealDetails(mealToCopy,false,mealCopy);return;}
  if(planCopy){var planToCopy=plannedRecords.find(function(x){return String(x.id)===planCopy.getAttribute('data-copy-plan');});if(planToCopy)copyMealDetails(planToCopy,true,planCopy);return;}
  var pe=e.target.closest('[data-eaten-plan]'),pedit=e.target.closest('[data-edit-plan]'),pdel=e.target.closest('[data-del-plan]');
- if(pe){var plan=plannedRecords.find(function(x){return String(x.id)===pe.getAttribute('data-eaten-plan');});if(!plan)return;if(confirm('Mark this planned meal as eaten?')){var eatenAt=foodNow();records.push({id:id(),date:plan.date,time:plan.time||'',kind:plan.kind||'',name:plan.name||'',notes:plan.notes||'',rating:0,createdAt:eatenAt,updatedAt:eatenAt});plannedRecords=plannedRecords.filter(function(x){return String(x.id)!==String(plan.id);});if(save()&&savePlans())render();}return;}
+ if(pe){var plan=plannedRecords.find(function(x){return String(x.id)===pe.getAttribute('data-eaten-plan');});if(!plan)return;if(confirm('Mark this planned meal as eaten?')){records.push({id:id(),date:plan.date,time:plan.time||'',kind:plan.kind||'',name:plan.name||'',notes:plan.notes||'',rating:0});plannedRecords=plannedRecords.filter(function(x){return String(x.id)!==String(plan.id);});if(save()&&savePlans())render();}return;}
  if(pedit){var planEdit=plannedRecords.find(function(x){return String(x.id)===pedit.getAttribute('data-edit-plan');});if(!planEdit)return;editing=null;editingPlan=planEdit.id;$('datePicker').value=planEdit.date;$('time').value=planEdit.time||'';updateTimeDisplay();$('kind').value=planEdit.kind||'';$('foodName').value=planEdit.name||'';$('notes').value=planEdit.notes||'';$('formHeading').textContent='Edit planned meal';$('saveBtn').textContent='Save plan';$('cancelBtn').hidden=false;setFoodComposerOpen(true);render();window.scrollTo(0,0);return;}
  if(pdel){var planDelete=plannedRecords.find(function(x){return String(x.id)===pdel.getAttribute('data-del-plan');});if(planDelete&&confirm('Delete this planned meal?')){plannedRecords=plannedRecords.filter(function(x){return String(x.id)!==String(planDelete.id);});if(savePlans())render();}return;}
  var edit=e.target.closest('[data-edit]'),del=e.target.closest('[data-del]');
@@ -7558,12 +7191,11 @@ document.addEventListener('click',function(e){
   var kind=done.getAttribute('data-rating-save'),id=done.getAttribute('data-rating-id'),key=kind==='daily'?'daily':'meal-'+id;
   var panel=document.querySelector('[data-rating-panel="'+key+'"]'),score=panel?Number(panel.getAttribute('data-rating-current')||0):0;
   if(kind==='meal'){
-   records=records.map(function(r){return String(r.id)===String(id)?Object.assign({},r,{rating:score,updatedAt:foodNow()}):r;});
+   records=records.map(function(r){return String(r.id)===String(id)?Object.assign({},r,{rating:score}):r;});
    if(save())render();
   }else{
    var selectedDate=$('datePicker').value||today();
    if(score===0)delete dailyDietRatings[selectedDate];else dailyDietRatings[selectedDate]=score;
-   touchFoodDateTimestamp('dailyRatings',selectedDate);
    if(saveDailyDietRatings())render();
   }
  }
@@ -7617,7 +7249,7 @@ $('exportBtn').addEventListener('click',function(){
   var persistedActiveSleep=backupRead('mealDiary.activeSleep.v1',null);
   var persistedRewardState=backupObject('mealDiary.finance.rewards.v1',{days:[],startDate:'2026-12-02'});
   if(!Array.isArray(persistedRewardState.days))throw new Error('Saved performance reward history is not a valid list. Backup was stopped.');
-  var backup=JSON.stringify({app:'Meal Diary',version:17,records:backupArray('mealDiary.sample.v2'),plannedFood:backupArray('mealDiary.plannedFood.v1'),sleepRecords:backupArray('mealDiary.sleepRecords.v1'),activeSleep:persistedActiveSleep,exerciseRecords:backupArray('mealDiary.exerciseRecords.v1'),activeFitness:activeFitness,studySessions:backupArray('mealDiary.studySessions.v1'),activeStudy:activeStudy,mindfulnessSessions:backupArray('mealDiary.meditation.records.v1'),activeMeditation:activeMeditation,journalEntries:backupArray('mealDiary.journal.entries.v1'),journalingSessions:backupArray('mealDiary.journaling.sessions.v1'),activeJournaling:activeJournaling,dailyDietRatings:backupObject('mealDiary.dailyDietRatings.v1',{}),waterIntake:backupObject('mealDiary.waterIntake.v1',{}),foodDateTimestamps:backupObject('mealDiary.food.dateTimestamps.v1',{dailyRatings:{},waterIntake:{}}),waterIntakeUnit:'ml',financeTransactions:backupArray('mealDiary.finance.transactions.v1'),financeSavings:backupArray('mealDiary.finance.savings.v1'),financeGoals:backupArray('mealDiary.finance.goals.v1'),financeCategories:backupObject('mealDiary.finance.categories.v1',{expense:[],income:[]}),financeCategoryIcons:backupObject('mealDiary.finance.categoryIcons.v1',{expense:{},income:{}}),financeInvestments:backupObject('mealDiary.finance.investments.v1',{events:[],manualPrices:{},quotes:{}}),basicsTasks:backupArray('mealDiary.basics.tasks.v1'),basicsCompletions:backupObject('mealDiary.basics.completions.v1',{}),basicsCompletionTimestamps:backupObject('mealDiary.basics.completionTimestamps.v1',{}),basicsTaskRewards:backupArray('mealDiary.finance.basicsTaskRewards.v1'),performanceRewards:persistedRewardState},null,2);
+  var backup=JSON.stringify({app:'Meal Diary',version:17,records:backupArray('mealDiary.sample.v2'),plannedFood:backupArray('mealDiary.plannedFood.v1'),sleepRecords:backupArray('mealDiary.sleepRecords.v1'),activeSleep:persistedActiveSleep,exerciseRecords:backupArray('mealDiary.exerciseRecords.v1'),activeFitness:activeFitness,studySessions:backupArray('mealDiary.studySessions.v1'),activeStudy:activeStudy,mindfulnessSessions:backupArray('mealDiary.meditation.records.v1'),activeMeditation:activeMeditation,journalEntries:backupArray('mealDiary.journal.entries.v1'),journalingSessions:backupArray('mealDiary.journaling.sessions.v1'),activeJournaling:activeJournaling,dailyDietRatings:backupObject('mealDiary.dailyDietRatings.v1',{}),waterIntake:backupObject('mealDiary.waterIntake.v1',{}),waterIntakeUnit:'ml',financeTransactions:backupArray('mealDiary.finance.transactions.v1'),financeSavings:backupArray('mealDiary.finance.savings.v1'),financeGoals:backupArray('mealDiary.finance.goals.v1'),financeCategories:backupObject('mealDiary.finance.categories.v1',{expense:[],income:[]}),financeCategoryIcons:backupObject('mealDiary.finance.categoryIcons.v1',{expense:{},income:{}}),financeInvestments:backupObject('mealDiary.finance.investments.v1',{events:[],manualPrices:{},quotes:{}}),basicsTasks:backupArray('mealDiary.basics.tasks.v1'),basicsCompletions:backupObject('mealDiary.basics.completions.v1',{}),basicsTaskRewards:backupArray('mealDiary.finance.basicsTaskRewards.v1'),performanceRewards:persistedRewardState},null,2);
   var backupTime=new Date();
   var stamp=today()+'-'+String(backupTime.getHours()).padStart(2,'0')+'-'+String(backupTime.getMinutes()).padStart(2,'0')+'-'+String(backupTime.getSeconds()).padStart(2,'0')+'-'+String(backupTime.getMilliseconds()).padStart(3,'0');
   var filename='meal-diary-backup-'+stamp+'.json';
@@ -7642,13 +7274,13 @@ $('importBtn').addEventListener('click',function(){$('importFile').click();});
 $('importFile').addEventListener('change',function(e){
  var f=e.target.files&&e.target.files[0];if(!f)return;
  var reader=new FileReader();
- reader.onload=async function(){
+ reader.onload=function(){
   var importStorageSnapshot=null,importStarted=false;
   try{
    var data=JSON.parse(reader.result);
    if(!data||typeof data!=='object')throw new Error('Not a backup object');
    var rawItems=Array.isArray(data)?data:(Array.isArray(data.records)?data.records:(Array.isArray(data.entries)?data.entries:null));
-   var importedPlans=Array.isArray(data.plannedFood)?data.plannedFood.filter(function(r){return r&&r.date&&r.name;}).map(function(r){var entry=Object.assign({},r,{id:String(r.id||id()),date:String(r.date),name:String(r.name),planned:true});ensureFoodTimestamps(entry);return entry;}):[];
+   var importedPlans=Array.isArray(data.plannedFood)?data.plannedFood.filter(function(r){return r&&r.date&&r.name;}).map(function(r){return Object.assign({},r,{id:String(r.id||id()),date:String(r.date),name:String(r.name),planned:true});}):[];
    var importedItems=[];
    if(rawItems){
     importedItems=rawItems.map(function(r){
@@ -7656,7 +7288,7 @@ $('importFile').addEventListener('change',function(e){
      var name=r.name||r.food||r.item||r.foodName||'';
      var date=r.date||r.day||'';
      if(!date||!name)return null;
-     var entry=Object.assign({},r,{id:String(r.id||id()),date:String(date),name:String(name),kind:r.kind||r.type||r.category||'',time:r.time||'',notes:r.notes||r.note||''});ensureFoodTimestamps(entry);return entry;
+     return Object.assign({},r,{id:String(r.id||id()),date:String(date),name:String(name),kind:r.kind||r.type||r.category||'',time:r.time||'',notes:r.notes||r.note||''});
     }).filter(Boolean);
     if(rawItems.length&&!importedItems.length)throw new Error('No valid food entries found');
    }
@@ -7666,8 +7298,7 @@ $('importFile').addEventListener('change',function(e){
    if(!confirm('Import this backup? '+importedItems.length+' food entries'+(Array.isArray(data.sleepRecords)?', '+data.sleepRecords.length+' sleep records':'')+(Array.isArray(data.mindfulnessSessions)?', '+data.mindfulnessSessions.length+' mindfulness sessions':'')+(Array.isArray(data.exerciseRecords)?', '+data.exerciseRecords.length+' exercise records':'')+(Array.isArray(data.studySessions)?', '+data.studySessions.length+' study sessions':'')+(Array.isArray(data.journalEntries)?', '+data.journalEntries.length+' old journal entries':'')+(Array.isArray(data.journalingSessions)?', '+data.journalingSessions.length+' Journaling tracker sessions':'')+(Array.isArray(data.financeTransactions)?', '+data.financeTransactions.length+' Finance transactions':'')+(Array.isArray(data.basicsTasks)?', '+data.basicsTasks.length+' Basics tasks':'')+'. Existing records are kept; matching IDs are updated.'))return;
    // Snapshot all local storage before the first write. If any later step fails, roll back the whole import.
    importStorageSnapshot={};for(var si=0;si<localStorage.length;si++){var sk=localStorage.key(si);importStorageSnapshot[sk]=localStorage.getItem(sk);}importStarted=true;
-   if(data.foodDateTimestamps&&typeof data.foodDateTimestamps==='object'){['dailyRatings','waterIntake'].forEach(function(group){var incoming=data.foodDateTimestamps[group];if(incoming&&typeof incoming==='object'&&!Array.isArray(incoming)){Object.keys(incoming).forEach(function(k){if(/^\d{4}-\d{2}-\d{2}$/.test(k)&&typeof incoming[k]==='string'&&Number.isFinite(Date.parse(incoming[k])))foodDateTimestamps[group][k]=incoming[k];});}});if(!saveFoodDateTimestamps())throw new Error('Could not save Food date timestamps.');}
-   if(data.waterIntake&&typeof data.waterIntake==='object'&&!Array.isArray(data.waterIntake)){Object.keys(data.waterIntake).forEach(function(k){var n=Math.floor(Number(data.waterIntake[k]));if(/^\d{4}-\d{2}-\d{2}$/.test(k)&&Number.isFinite(n)&&n>=0){waterIntake[k]=data.waterIntakeUnit==='ml'?n:n*250;touchFoodDateTimestamp('waterIntake',k);}});if(!saveWaterIntake())throw new Error('Could not save water intake.');}
+   if(data.waterIntake&&typeof data.waterIntake==='object'&&!Array.isArray(data.waterIntake)){Object.keys(data.waterIntake).forEach(function(k){var n=Math.floor(Number(data.waterIntake[k]));if(/^\d{4}-\d{2}-\d{2}$/.test(k)&&Number.isFinite(n)&&n>=0)waterIntake[k]=data.waterIntakeUnit==='ml'?n:n*250;});if(!saveWaterIntake())throw new Error('Could not save water intake.');}
    if(importedPlans.length){var pmap={};plannedRecords.forEach(function(r){if(r&&r.id!=null)pmap[String(r.id)]=r;});importedPlans.forEach(function(r){pmap[String(r.id)]=r;});plannedRecords=Object.keys(pmap).map(function(k){return pmap[k];});if(!savePlans())throw new Error('Could not save planned meals');}
    if(rawItems){
     var map={};records.forEach(function(r){if(r&&r.id!=null)map[String(r.id)]=r;});
@@ -7685,7 +7316,7 @@ $('importFile').addEventListener('change',function(e){
    if(Array.isArray(data.exerciseRecords)){
     var validExercises=data.exerciseRecords.filter(function(r){return r&&r.date&&r.type&&Number(r.minutes)>0;});
     var exerciseMap={};exerciseRecords.forEach(function(r){if(r&&r.id!=null)exerciseMap[String(r.id)]=r;else exerciseMap['legacy-'+Object.keys(exerciseMap).length]=r;});
-    validExercises.forEach(function(r){if(!r.id)r=Object.assign({},r,{id:id()});r=Object.assign({},r);ensureExerciseTimestamps(r);exerciseMap[String(r.id)]=r;});exerciseRecords=Object.keys(exerciseMap).map(function(k){return exerciseMap[k];});if(!saveExerciseRecords())throw new Error('Could not save Exercise records.');
+    validExercises.forEach(function(r){if(!r.id)r=Object.assign({},r,{id:id()});exerciseMap[String(r.id)]=r;});exerciseRecords=Object.keys(exerciseMap).map(function(k){return exerciseMap[k];});if(!saveExerciseRecords())throw new Error('Could not save Exercise records.');
    }
    // Restore the in-progress Exercise stopwatch. Running timers resume from import time.
    if(Object.prototype.hasOwnProperty.call(data,'activeFitness')){
@@ -7750,7 +7381,7 @@ $('importFile').addEventListener('change',function(e){
         else if(Number.isFinite(Number(r.durationMinutes)))durationMs=Number(r.durationMinutes)*60000;
       }
       if(!startedAt||isNaN(new Date(startedAt).getTime())||!Number.isFinite(durationMs)||durationMs<0)return null;
-      var imported=Object.assign({},r,{id:String(r.id||id()),startedAt:String(startedAt),durationMs:Math.round(durationMs)});if(!imported.createdAt||!imported.updatedAt){var migratedAt=new Date().toISOString();if(!imported.createdAt)imported.createdAt=migratedAt;if(!imported.updatedAt)imported.updatedAt=imported.createdAt;imported.timestampSource='migration';imported.timestampEstimated=true;}return imported;
+      return Object.assign({},r,{id:String(r.id||id()),startedAt:String(startedAt),durationMs:Math.round(durationMs)});
     }).filter(Boolean);
     var existingStudy=[];
     try{existingStudy=JSON.parse(localStorage.getItem('mealDiary.studySessions.v1')||'[]');if(!Array.isArray(existingStudy))existingStudy=[];}catch(e){}
@@ -7775,7 +7406,7 @@ $('importFile').addEventListener('change',function(e){
    if(Array.isArray(data.journalEntries)){
      var existingJournal=[];try{existingJournal=JSON.parse(localStorage.getItem('mealDiary.journal.entries.v1')||'[]');if(!Array.isArray(existingJournal))existingJournal=[];}catch(e){}
      var journalMap={};existingJournal.forEach(function(r,i){if(r&&r.id!=null)journalMap[String(r.id)]=r;else if(r)journalMap['legacy-'+i]=r;});
-     data.journalEntries.forEach(function(r){if(!r||typeof r!=='object')return;var entry=Object.assign({},r);if(!entry.id)entry.id='journal-'+Date.now()+'-'+Math.random().toString(36).slice(2,8);if(!entry.createdAt){entry.createdAt=entry.updatedAt||new Date().toISOString();entry.timestampSource='migration';}if(!entry.updatedAt){entry.updatedAt=entry.createdAt;entry.timestampSource=entry.timestampSource||'migration';}if(typeof entry.title!=='string')entry.title='Untitled entry';if(typeof entry.content!=='string')entry.content='';journalMap[String(entry.id)]=entry;});
+     data.journalEntries.forEach(function(r){if(!r||typeof r!=='object')return;var entry=Object.assign({},r);if(!entry.id)entry.id='journal-'+Date.now()+'-'+Math.random().toString(36).slice(2,8);if(!entry.createdAt)entry.createdAt=entry.updatedAt||new Date().toISOString();if(typeof entry.title!=='string')entry.title='Untitled entry';if(typeof entry.content!=='string')entry.content='';journalMap[String(entry.id)]=entry;});
      try{localStorage.setItem('mealDiary.journal.entries.v1',JSON.stringify(Object.keys(journalMap).map(function(k){return journalMap[k];})));}catch(journalErr){throw new Error('Could not save Journal entries to device storage.');}
    }
    // Restore the newer timed Journaling tracker (separate from legacy text journal entries).
@@ -7783,7 +7414,7 @@ $('importFile').addEventListener('change',function(e){
      var existingJournaling=[];try{existingJournaling=JSON.parse(localStorage.getItem('mealDiary.journaling.sessions.v1')||'[]');if(!Array.isArray(existingJournaling))existingJournaling=[];}catch(e){}
      var journalingMap={};existingJournaling.forEach(function(r,i){if(r&&r.id!=null)journalingMap[String(r.id)]=r;else if(r)journalingMap['legacy-'+i]=r;});
      var validJournaling=data.journalingSessions.filter(function(r){return r&&typeof r==='object'&&r.date&&Number.isFinite(Number(r.durationMs))&&Number(r.durationMs)>=0;});
-     validJournaling.forEach(function(r){var entry=Object.assign({},r),importStamp=new Date().toISOString();if(!entry.id)entry.id='journaling-'+Date.now()+'-'+Math.random().toString(36).slice(2,8);if(!entry.createdAt){entry.createdAt=entry.savedAt||entry.stoppedAt||importStamp;entry.timestampSource='migration';}if(!entry.updatedAt){entry.updatedAt=entry.savedAt||entry.stoppedAt||entry.createdAt;entry.timestampSource=entry.timestampSource||'migration';}journalingMap[String(entry.id)]=entry;});
+     validJournaling.forEach(function(r){var entry=Object.assign({},r);if(!entry.id)entry.id='journaling-'+Date.now()+'-'+Math.random().toString(36).slice(2,8);journalingMap[String(entry.id)]=entry;});
      try{localStorage.setItem('mealDiary.journaling.sessions.v1',JSON.stringify(Object.keys(journalingMap).map(function(k){return journalingMap[k];})));}
      catch(journalSaveErr){throw new Error('Could not save Journaling tracker sessions to device storage.');}
    }
@@ -7798,11 +7429,8 @@ $('importFile').addEventListener('change',function(e){
      else{throw new Error('The active Journaling timer in this backup is invalid.');}
    }
    if(data.dailyDietRatings&&typeof data.dailyDietRatings==='object'&&!Array.isArray(data.dailyDietRatings)){
-     Object.keys(data.dailyDietRatings).forEach(function(k){var v=Number(data.dailyDietRatings[k]);if(/^\d{4}-\d{2}-\d{2}$/.test(k)&&Number.isFinite(v)&&v>=1&&v<=10){dailyDietRatings[k]=v;touchFoodDateTimestamp('dailyRatings',k);}});
+     Object.keys(data.dailyDietRatings).forEach(function(k){var v=Number(data.dailyDietRatings[k]);if(/^\d{4}-\d{2}-\d{2}$/.test(k)&&Number.isFinite(v)&&v>=1&&v<=10)dailyDietRatings[k]=v;});
      if(!saveDailyDietRatings())throw new Error('Could not save daily diet ratings.');
-     // Imported backup values are already expressed out of 10; do not run
-     // the one-time legacy 5-to-10 conversion after this import.
-     localStorage.setItem('mealDiary.dailyDietRatings.scale10','1');
    }
    // Restore Finance income and expense transactions. Merge by ID so existing records are preserved.
    if(Array.isArray(data.financeTransactions)){
@@ -7813,7 +7441,7 @@ $('importFile').addEventListener('change',function(e){
        var transactionDate=String(r.date||'');
        var category=String(r.category||'').trim();
        if((transactionType!=='income'&&transactionType!=='expense')||!Number.isFinite(amount)||amount<=0||!/^\d{4}-\d{2}-\d{2}$/.test(transactionDate)||!category)return null;
-       var financeImportStamp=new Date().toISOString(),financeCreatedAt=r.createdAt||(Number(r.created)>0?new Date(Number(r.created)).toISOString():financeImportStamp);return Object.assign({},r,{id:String(r.id||('finance-'+Date.now()+'-'+Math.random().toString(36).slice(2,9))),type:transactionType,amount:Math.round(amount*100)/100,date:transactionDate,category:category.slice(0,24),description:String(r.description||category).slice(0,120),method:String(r.method||''),createdAt:financeCreatedAt,updatedAt:r.updatedAt||financeCreatedAt,timestampSource:r.createdAt?(r.timestampSource||undefined):'migration'});
+       return Object.assign({},r,{id:String(r.id||('finance-'+Date.now()+'-'+Math.random().toString(36).slice(2,9))),type:transactionType,amount:Math.round(amount*100)/100,date:transactionDate,category:category.slice(0,24),description:String(r.description||category).slice(0,120),method:String(r.method||'')});
      }).filter(Boolean);
      if(data.financeTransactions.length&&!validFinanceTransactions.length)throw new Error('No valid Finance transactions found in this backup.');
      var existingFinanceTransactions=[];
@@ -7830,7 +7458,7 @@ $('importFile').addEventListener('change',function(e){
        if(!r||typeof r!=='object')return null;
        var movementType=String(r.type||'').toLowerCase(),amount=Number(r.amount),movementDate=String(r.date||'');
        if((movementType!=='deposit'&&movementType!=='withdrawal')||!Number.isFinite(amount)||amount<=0||!/^\d{4}-\d{2}-\d{2}$/.test(movementDate))return null;
-       var savingsImportStamp=new Date().toISOString(),savingsCreatedAt=r.createdAt||(Number(r.created)>0?new Date(Number(r.created)).toISOString():savingsImportStamp);return Object.assign({},r,{id:String(r.id||('saving-'+Date.now()+'-'+Math.random().toString(36).slice(2,9))),type:movementType,amount:Math.round(amount*100)/100,date:movementDate,created:String(r.created||Date.now()),createdAt:savingsCreatedAt,updatedAt:r.updatedAt||savingsCreatedAt,timestampSource:r.createdAt?(r.timestampSource||undefined):'migration'});
+       return {id:String(r.id||('saving-'+Date.now()+'-'+Math.random().toString(36).slice(2,9))),type:movementType,amount:Math.round(amount*100)/100,date:movementDate,created:String(r.created||Date.now())};
      }).filter(Boolean);
      if(data.financeSavings.length&&!validFinanceSavings.length)throw new Error('No valid Finance savings records found in this backup.');
      var existingSavings=[];try{existingSavings=JSON.parse(localStorage.getItem('mealDiary.finance.savings.v1')||'[]');if(!Array.isArray(existingSavings))existingSavings=[];}catch(e){}
@@ -7847,10 +7475,10 @@ $('importFile').addEventListener('change',function(e){
        if(!g||typeof g!=='object')return null;
        var name=String(g.name||'').trim().slice(0,50),target=Number(g.target),allocated=Number(g.allocated)||0,status=String(g.status||'active');
        if(!name||!Number.isFinite(target)||target<=0||!Number.isFinite(allocated)||allocated<0||(status!=='active'&&status!=='purchased'))return null;
-       var history=Array.isArray(g.history)?g.history.filter(function(h){return h&&['contribution','release','purchase'].indexOf(String(h.type))>=0&&Number(h.amount)>0&&/^\d{4}-\d{2}-\d{2}$/.test(String(h.date||''))}).map(function(h){return Object.assign({},h,{id:String(h.id||('goal-entry-'+Date.now())),type:String(h.type),amount:Math.round(Number(h.amount)*100)/100,date:String(h.date),created:String(h.created||Date.now()),transactionId:h.transactionId?String(h.transactionId):undefined})}):[];
+       var history=Array.isArray(g.history)?g.history.filter(function(h){return h&&['contribution','release','purchase'].indexOf(String(h.type))>=0&&Number(h.amount)>0&&/^\d{4}-\d{2}-\d{2}$/.test(String(h.date||''))}).map(function(h){return {id:String(h.id||('goal-entry-'+Date.now())),type:String(h.type),amount:Math.round(Number(h.amount)*100)/100,date:String(h.date),created:String(h.created||Date.now()),transactionId:h.transactionId?String(h.transactionId):undefined}}):[];
        var allowedGoalCategories=['Immediate Necessity','Short-Term Goal','Long-Term Goal','Necessity','Desire','Instant Self-Pleasure','Good to Have'];
        var savedCategory=allowedGoalCategories.indexOf(String(g.category||''))>=0?String(g.category):undefined;
-       var goalImportStamp=new Date().toISOString(),goalCreatedAt=g.createdAt||(Number(g.created)>0?new Date(Number(g.created)).toISOString():goalImportStamp);history=history.map(function(h){var hs=h.createdAt||(Number(h.created)>0?new Date(Number(h.created)).toISOString():goalImportStamp);return Object.assign({},h,{createdAt:hs,updatedAt:h.updatedAt||hs,timestampSource:h.createdAt?(h.timestampSource||undefined):'migration'})});return Object.assign({},g,{id:String(g.id||('goal-'+Date.now()+'-'+Math.random().toString(36).slice(2,8))),name:name,target:Math.round(target*100)/100,deadline:/^\d{4}-\d{2}-\d{2}$/.test(String(g.deadline||''))?String(g.deadline):'',category:savedCategory,allocated:status==='purchased'?0:Math.round(allocated*100)/100,status:status,created:String(g.created||Date.now()),createdAt:goalCreatedAt,updatedAt:g.updatedAt||goalCreatedAt,timestampSource:g.createdAt?(g.timestampSource||undefined):'migration',history:history,purchaseAmount:status==='purchased'?Math.max(0,Number(g.purchaseAmount)||0):undefined,purchasedDate:status==='purchased'&&/^\d{4}-\d{2}-\d{2}$/.test(String(g.purchasedDate||''))?String(g.purchasedDate):undefined});
+       return {id:String(g.id||('goal-'+Date.now()+'-'+Math.random().toString(36).slice(2,8))),name:name,target:Math.round(target*100)/100,deadline:/^\d{4}-\d{2}-\d{2}$/.test(String(g.deadline||''))?String(g.deadline):'',category:savedCategory,allocated:status==='purchased'?0:Math.round(allocated*100)/100,status:status,created:String(g.created||Date.now()),history:history,purchaseAmount:status==='purchased'?Math.max(0,Number(g.purchaseAmount)||0):undefined,purchasedDate:status==='purchased'&&/^\d{4}-\d{2}-\d{2}$/.test(String(g.purchasedDate||''))?String(g.purchasedDate):undefined};
      }).filter(Boolean);
      if(data.financeGoals.length&&!validFinanceGoals.length)throw new Error('No valid Finance savings goals found in this backup.');
      var existingGoals=[];try{existingGoals=JSON.parse(localStorage.getItem('mealDiary.finance.goals.v1')||'[]');if(!Array.isArray(existingGoals))existingGoals=[];}catch(e){}
@@ -7869,7 +7497,7 @@ $('importFile').addEventListener('change',function(e){
        if(!/^\d{4}-\d{2}-\d{2}$/.test(date))return false;
        if(v.type==='deposit'||v.type==='withdraw')return Number.isFinite(amount)&&amount>0;
        return String(v.symbol||'').trim()&&Number(v.quantity)>0&&Number(v.price)>0&&Number(v.charges||0)>=0;
-     }).map(function(v){var invImportStamp=new Date().toISOString(),invCreatedAt=v.createdAt||(Number(v.created)>0?new Date(Number(v.created)).toISOString():invImportStamp);return Object.assign({},v,{id:String(v.id||('investment-'+Date.now()+'-'+Math.random().toString(36).slice(2,8))),amount:Math.round((Number(v.amount)||0)*100)/100,quantity:Math.round((Number(v.quantity)||0)*1000000)/1000000,price:Math.round((Number(v.price)||0)*100)/100,charges:Math.round((Number(v.charges)||0)*100)/100,createdAt:invCreatedAt,updatedAt:v.updatedAt||invCreatedAt,timestampSource:v.createdAt?(v.timestampSource||undefined):'migration'});}):[];
+     }).map(function(v){return Object.assign({},v,{id:String(v.id||('investment-'+Date.now()+'-'+Math.random().toString(36).slice(2,8))),amount:Math.round((Number(v.amount)||0)*100)/100,quantity:Math.round((Number(v.quantity)||0)*1000000)/1000000,price:Math.round((Number(v.price)||0)*100)/100,charges:Math.round((Number(v.charges)||0)*100)/100});}):[];
      var invMap={};(Array.isArray(existingInv.events)?existingInv.events:[]).forEach(function(v,i){if(v&&v.id!=null)invMap[String(v.id)]=v;else if(v)invMap['legacy-investment-'+i]=v;});validInvEvents.forEach(function(v){invMap[String(v.id)]=v;});
      var manual=Object.assign({},existingInv.manualPrices&&typeof existingInv.manualPrices==='object'?existingInv.manualPrices:{});
      if(incomingInv.manualPrices&&typeof incomingInv.manualPrices==='object')Object.keys(incomingInv.manualPrices).forEach(function(k){var n=Number(incomingInv.manualPrices[k]);if(Number.isFinite(n)&&n>0)manual[String(k).toUpperCase()]=n;});
@@ -7883,7 +7511,7 @@ $('importFile').addEventListener('change',function(e){
      if(!t||typeof t!=='object')return null;
      var name=String(t.name||'').trim(),frequency=String(t.frequency||'daily'),weekday=t.weekday==null?null:Number(t.weekday),reward=Number(t.reward)||0;
      if(!name||(frequency!=='daily'&&frequency!=='weekly')||!Number.isFinite(reward)||reward<0||reward>100000||(frequency==='weekly'&&(!Number.isInteger(weekday)||weekday<0||weekday>6)))return null;
-     var migratedAt=new Date().toISOString(),createdAt=t.createdAt||migratedAt;return Object.assign({},t,{id:String(t.id||('basics-'+Date.now()+'-'+Math.random().toString(36).slice(2,8))),name:name.slice(0,70),frequency:frequency,weekday:frequency==='weekly'?weekday:null,reward:Math.round(reward*100)/100,createdAt:createdAt,updatedAt:t.updatedAt||createdAt,timestampSource:t.createdAt?'':(t.timestampSource||'migration')});
+     return Object.assign({},t,{id:String(t.id||('basics-'+Date.now()+'-'+Math.random().toString(36).slice(2,8))),name:name.slice(0,70),frequency:frequency,weekday:frequency==='weekly'?weekday:null,reward:Math.round(reward*100)/100});
     }).filter(Boolean);
     if(data.basicsTasks.length&&!incomingBasicsTasks.length)throw new Error('No valid Basics tasks found in this backup.');
     var existingBasicsTasks=[];try{existingBasicsTasks=JSON.parse(localStorage.getItem('mealDiary.basics.tasks.v1')||'[]');if(!Array.isArray(existingBasicsTasks))existingBasicsTasks=[];}catch(e){}
@@ -7900,18 +7528,13 @@ $('importFile').addEventListener('change',function(e){
     });
     localStorage.setItem('mealDiary.basics.completions.v1',JSON.stringify(existingBasicsLogs));
    }
-   if(data.basicsCompletionTimestamps&&typeof data.basicsCompletionTimestamps==='object'&&!Array.isArray(data.basicsCompletionTimestamps)){
-    var existingBasicsCompletionTs={};try{existingBasicsCompletionTs=JSON.parse(localStorage.getItem('mealDiary.basics.completionTimestamps.v1')||'{}')||{};}catch(e){}
-    Object.keys(data.basicsCompletionTimestamps).forEach(function(date){var day=data.basicsCompletionTimestamps[date];if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||!day||typeof day!=='object'||Array.isArray(day))return;existingBasicsCompletionTs[date]=existingBasicsCompletionTs[date]&&typeof existingBasicsCompletionTs[date]==='object'?existingBasicsCompletionTs[date]:{};Object.keys(day).forEach(function(id){var v=day[id];if(v&&typeof v==='object'&&v.createdAt)existingBasicsCompletionTs[date][String(id)]=v;});});
-    localStorage.setItem('mealDiary.basics.completionTimestamps.v1',JSON.stringify(existingBasicsCompletionTs));
-   }
    if(Array.isArray(data.basicsTaskRewards)){
     var incomingBasicsRewards=data.basicsTaskRewards.map(function(x){
      if(!x||typeof x!=='object'||!x.taskId||!/^\d{4}-\d{2}-\d{2}$/.test(String(x.date||'')))return null;
      var amount=Number(x.amount),allocated=Number(x.allocated)||0,pending=Number(x.pending)||0;
      if(!Number.isFinite(amount)||amount<=0||!Number.isFinite(allocated)||!Number.isFinite(pending)||allocated<0||pending<0||allocated+pending>amount+.011)return null;
      var taskId=String(x.taskId),date=String(x.date);
-     var rewardStamp=new Date().toISOString(),rewardCreatedAt=x.createdAt||((Number(x.created)>0)?new Date(Number(x.created)).toISOString():rewardStamp);return Object.assign({},x,{id:String(x.id||taskId+'@'+date),taskId:taskId,taskName:String(x.taskName||'Basics task').slice(0,70),date:date,amount:Math.round(amount*100)/100,allocated:Math.round(allocated*100)/100,pending:Math.round(pending*100)/100,created:Number(x.created)||Date.now(),createdAt:rewardCreatedAt,updatedAt:x.updatedAt||rewardCreatedAt,timestampSource:x.createdAt?(x.timestampSource||undefined):'migration'});
+     return {id:String(x.id||taskId+'@'+date),taskId:taskId,taskName:String(x.taskName||'Basics task').slice(0,70),date:date,amount:Math.round(amount*100)/100,allocated:Math.round(allocated*100)/100,pending:Math.round(pending*100)/100,created:Number(x.created)||Date.now()};
     }).filter(Boolean);
     if(data.basicsTaskRewards.length&&!incomingBasicsRewards.length)throw new Error('No valid Basics task reward records found in this backup.');
     var existingBasicsRewards=[];try{existingBasicsRewards=JSON.parse(localStorage.getItem('mealDiary.finance.basicsTaskRewards.v1')||'[]');if(!Array.isArray(existingBasicsRewards))existingBasicsRewards=[];}catch(e){}
@@ -7937,7 +7560,7 @@ $('importFile').addEventListener('change',function(e){
      var earned=Number(d.earned),calculated=Number(d.calculatedEarned),allocated=Number(d.allocated),pending=Number(d.pending),overpaid=Number(d.overpaid)||0;
      var sum=names.reduce(function(t,n){return t+rewards[n]},0);
      if(!Number.isFinite(earned)||!Number.isFinite(calculated)||!Number.isFinite(allocated)||!Number.isFinite(pending)||!Number.isFinite(overpaid)||earned<0||calculated<0||allocated<0||pending<0||overpaid<0||Math.abs(earned-sum)>.011||Math.abs(calculated-earned)>.011||Math.abs(pending-(d.excludedByStartDate?0:Math.max(0,earned-allocated)))>.011||Math.abs(overpaid-Math.max(0,allocated-earned))>.011)return null;
-     var rewardDayStamp=new Date().toISOString(),rewardDayCreatedAt=d.createdAt||d.finalizedAt||rewardDayStamp;return Object.assign({},d,{date:String(d.date),scores:scores,rewards:rewards,earned:Math.round(earned*100)/100,calculatedEarned:Math.round(calculated*100)/100,allocated:Math.round(allocated*100)/100,pending:Math.round(pending*100)/100,overpaid:Math.round(overpaid*100)/100,createdAt:rewardDayCreatedAt,updatedAt:d.updatedAt||d.lastRecalculatedAt||rewardDayCreatedAt,timestampSource:d.createdAt?(d.timestampSource||undefined):'migration'});
+     return Object.assign({},d,{date:String(d.date),scores:scores,rewards:rewards,earned:Math.round(earned*100)/100,calculatedEarned:Math.round(calculated*100)/100,allocated:Math.round(allocated*100)/100,pending:Math.round(pending*100)/100,overpaid:Math.round(overpaid*100)/100});
     }).filter(Boolean);
     if(incomingRewardState.days.length&&!incomingRewardDays.length)throw new Error('No valid performance reward history records were found in this backup.');
     var rewardDayMap={};currentRewardState.days.forEach(function(d){if(d&&/^\d{4}-\d{2}-\d{2}$/.test(String(d.date||'')))rewardDayMap[String(d.date)]=d;});
@@ -8002,15 +7625,7 @@ $('importFile').addEventListener('change',function(e){
      throw new Error('Mindfulness sessions were not all saved correctly.');
     }
    }
-   // The imported backup takes priority over the existing cloud copy.
-   // Wait for Supabase to acknowledge every eligible local data key before reloading.
-   if(window.mealDiaryCloudSync&&typeof window.mealDiaryCloudSync.pushLocalToCloud==='function'){
-     var cloudImportResult=await window.mealDiaryCloudSync.pushLocalToCloud();
-     console.info('Meal Diary import uploaded to Supabase:',cloudImportResult.uploaded,'data keys.');
-   }else{
-     throw new Error('Cloud sync is unavailable. The imported backup was not finalised.');
-   }
-   // Controllers hold in-memory copies; reload only after the cloud upload succeeds.
+   // Controllers hold in-memory copies; reload so every section reads imported storage.
    // The selected food date is set to the latest imported entry above.
    setTimeout(function(){window.location.reload();},300);
   }catch(err){
@@ -8045,11 +7660,6 @@ try{
   }
  }
 }catch(e){records=[];}
-// Add per-record timestamps to legacy Food data without changing existing IDs or ratings.
-var foodTimestampMigrationChanged=false;records=records.map(function(r){var beforeCreated=r&&r.createdAt,beforeUpdated=r&&r.updatedAt,entry=ensureFoodTimestamps(r);if(entry&&(entry.createdAt!==beforeCreated||entry.updatedAt!==beforeUpdated))foodTimestampMigrationChanged=true;return entry;});
-plannedRecords=plannedRecords.map(function(r){var beforeCreated=r&&r.createdAt,beforeUpdated=r&&r.updatedAt,entry=ensureFoodTimestamps(r);if(entry&&(entry.createdAt!==beforeCreated||entry.updatedAt!==beforeUpdated))foodTimestampMigrationChanged=true;return entry;});
-if(foodTimestampMigrationChanged){try{localStorage.setItem(KEY,JSON.stringify(records));localStorage.setItem(PLANNED_KEY,JSON.stringify(plannedRecords));}catch(timestampMigrationError){console.error('Food timestamp migration could not be saved:',timestampMigrationError);}}
-ensureDateTimestamps('dailyRatings',dailyDietRatings);ensureDateTimestamps('waterIntake',waterIntake);
 
 var savedTheme='light';
 try{savedTheme=localStorage.getItem('mealDiary.theme')||'light';}catch(e){}
@@ -8065,31 +7675,6 @@ $('themeToggle').addEventListener('click',function(){
 });
 
 
-// Sleep record timestamp support. Timestamps are per sleep record, not per collection.
-window.__mealDiaryNormalizeSleepTimestamps=function(nextRecords, previousRaw){
-  var now=new Date().toISOString(), previous=[];
-  try{previous=Array.isArray(previousRaw)?previousRaw:JSON.parse(previousRaw||'[]');}catch(e){previous=[];}
-  if(!Array.isArray(previous))previous=[];
-  var byId={};previous.forEach(function(r,i){if(r&&r.id!=null)byId[String(r.id)]=r;else byId['legacy-'+i]=r;});
-  return (Array.isArray(nextRecords)?nextRecords:[]).map(function(source,i){
-    if(!source||typeof source!=='object')return source;
-    var r=Object.assign({},source),key=r.id!=null?String(r.id):'legacy-'+i,old=byId[key];
-    if(!r.createdAt){r.createdAt=old&&old.createdAt?old.createdAt:now; if(!(old&&old.createdAt))r.timestampSource='migration';}
-    if(!old){r.updatedAt=r.updatedAt||now;}
-    else{
-      var a=Object.assign({},old),b=Object.assign({},r);delete a.createdAt;delete a.updatedAt;delete a.timestampSource;delete b.createdAt;delete b.updatedAt;delete b.timestampSource;
-      var changed=JSON.stringify(a)!==JSON.stringify(b);
-      if(changed){
-        // Preserve a genuinely newer timestamp supplied by an imported backup;
-        // otherwise this local edit receives the current device timestamp.
-        r.updatedAt=(r.updatedAt&&r.updatedAt!==old.updatedAt)?r.updatedAt:now;
-        if(old.timestampSource==='migration')delete r.timestampSource;
-      }else r.updatedAt=r.updatedAt||old.updatedAt||old.createdAt||now;
-    }
-    return r;
-  });
-};
-
 // Sleep tracker core (rewritten for reliable button state and storage).
 var SLEEP_KEY='mealDiary.sleepRecords.v1', ACTIVE_SLEEP_KEY='mealDiary.activeSleep.v1';
 var sleepRecords=[], editingSleepId=null, activeSleep=null, pendingSleepEnd=null;
@@ -8097,8 +7682,6 @@ try {
   var rawSleep=localStorage.getItem(SLEEP_KEY);
   var parsedSleep=rawSleep?JSON.parse(rawSleep):[];
   sleepRecords=Array.isArray(parsedSleep)?parsedSleep.filter(function(r){return r&&r.startedAt&&r.wokeAt;}):[];
-  var timestampedSleep=window.__mealDiaryNormalizeSleepTimestamps(sleepRecords,parsedSleep);
-  if(JSON.stringify(timestampedSleep)!==JSON.stringify(sleepRecords)){sleepRecords=timestampedSleep;localStorage.setItem(SLEEP_KEY,JSON.stringify(sleepRecords));}
 } catch(e) { sleepRecords=[]; }
 try {
   var rawActive=localStorage.getItem(ACTIVE_SLEEP_KEY);
@@ -8120,7 +7703,7 @@ try {
 }
 
 function saveSleepRecords(){
-  try { sleepRecords=window.__mealDiaryNormalizeSleepTimestamps(sleepRecords,JSON.parse(localStorage.getItem(SLEEP_KEY)||'[]')); localStorage.setItem(SLEEP_KEY,JSON.stringify(sleepRecords)); return true; }
+  try { localStorage.setItem(SLEEP_KEY,JSON.stringify(sleepRecords)); return true; }
   catch(e) { alert('Could not save sleep records on this device. Check available storage.'); return false; }
 }
 function durationForSleep(bed,wake){
@@ -8311,11 +7894,7 @@ document.querySelectorAll('[data-insight-days]').forEach(function(btn){btn.addEv
 // Exercise records have a separate key so existing food and sleep data remain untouched.
 var EXERCISE_KEY='mealDiary.exerciseRecords.v1',exerciseRecords=[],editingExerciseId=null;
 try{var savedExercises=localStorage.getItem(EXERCISE_KEY);if(savedExercises){var parsedExercises=JSON.parse(savedExercises);if(Array.isArray(parsedExercises))exerciseRecords=parsedExercises;}}catch(e){exerciseRecords=[];}
-function exerciseNow(){return new Date().toISOString();}
-function ensureExerciseTimestamps(rec){if(!rec||typeof rec!=='object')return rec;var stamp=exerciseNow();if(!rec.createdAt){rec.createdAt=stamp;rec.createdAtSource='migration';}if(!rec.updatedAt)rec.updatedAt=rec.createdAt;return rec;}
-var exerciseMigrationChanged=false;exerciseRecords=exerciseRecords.map(function(r){var beforeC=r&&r.createdAt,beforeU=r&&r.updatedAt;ensureExerciseTimestamps(r);if(r&&(r.createdAt!==beforeC||r.updatedAt!==beforeU))exerciseMigrationChanged=true;return r;});
 function saveExerciseRecords(){try{localStorage.setItem(EXERCISE_KEY,JSON.stringify(exerciseRecords));return true;}catch(e){alert('Could not save exercise records on this device.');return false;}}
-if(exerciseMigrationChanged)saveExerciseRecords();
 function exerciseEmoji(type){return ({Walking:'🚶',Cycling:'🚴',Running:'🏃','Strength training':'🏋️','Yoga / stretching':'🧘',Sports:'⚽',Other:'💪'})[type]||'💪';}
 function resetExerciseForm(){editingExerciseId=null;$('exerciseForm').reset();$('exerciseDate').value=today();$('exerciseFormTitle').textContent='Log exercise';$('exerciseSaveBtn').textContent='Save exercise';$('exerciseCancelBtn').hidden=true;}
 function renderExercises(){
@@ -8328,12 +7907,12 @@ function renderExercises(){
  $('exerciseEntries').innerHTML=sorted.map(function(r){return '<div class="exerciseRecord"><div class="exerciseEmoji">'+exerciseEmoji(r.type)+'</div><div class="exerciseMain"><div class="exerciseName">'+escapeHtml(r.type)+'</div><div class="exerciseMeta">'+escapeHtml(new Date((r.date||today())+'T00:00:00').toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short',year:'numeric'}))+(r.notes?'<br>'+escapeHtml(r.notes):'')+'</div><div class="exerciseMeta"><button class="smallBtn" type="button" data-exercise-edit="'+escapeHtml(r.id)+'">Edit</button> <button class="smallBtn" type="button" data-exercise-delete="'+escapeHtml(r.id)+'">Delete</button></div></div><div class="exerciseDuration">'+Number(r.minutes||0)+' min</div></div>';}).join('');
 }
 $('exerciseDate').value=today();
-$('exerciseForm').addEventListener('submit',function(e){e.preventDefault();var existing=editingExerciseId?exerciseRecords.find(function(x){return String(x.id)===String(editingExerciseId);}):null,stamp=exerciseNow(),rec={id:editingExerciseId||id(),date:$('exerciseDate').value,type:$('exerciseType').value,minutes:Number($('exerciseMinutes').value),notes:$('exerciseNotes').value.trim(),createdAt:existing&&existing.createdAt?existing.createdAt:stamp,updatedAt:stamp};if(existing&&existing.createdAtSource)rec.createdAtSource=existing.createdAtSource;if(!rec.date||!Number.isFinite(rec.minutes)||rec.minutes<1){alert('Please enter a valid date and duration.');return;}if(editingExerciseId){exerciseRecords=exerciseRecords.map(function(x){return String(x.id)===String(editingExerciseId)?Object.assign({},x,rec):x;});}else{exerciseRecords.push(rec);}if(saveExerciseRecords()){resetExerciseForm();renderExercises();}});
+$('exerciseForm').addEventListener('submit',function(e){e.preventDefault();var rec={id:editingExerciseId||id(),date:$('exerciseDate').value,type:$('exerciseType').value,minutes:Number($('exerciseMinutes').value),notes:$('exerciseNotes').value.trim(),createdAt:new Date().toISOString()};if(!rec.date||!Number.isFinite(rec.minutes)||rec.minutes<1){alert('Please enter a valid date and duration.');return;}if(editingExerciseId){exerciseRecords=exerciseRecords.map(function(x){return x.id===editingExerciseId?Object.assign({},x,rec):x;});}else{exerciseRecords.push(rec);}if(saveExerciseRecords()){resetExerciseForm();renderExercises();}});
 $('exerciseCancelBtn').addEventListener('click',resetExerciseForm);
 $('exerciseEntries').addEventListener('click',function(e){var del=e.target.closest('[data-exercise-delete]'),edit=e.target.closest('[data-exercise-edit]');if(del){var did=del.getAttribute('data-exercise-delete');if(confirm('Delete this exercise record?')){exerciseRecords=exerciseRecords.filter(function(r){return r.id!==did;});if(saveExerciseRecords())renderExercises();}return;}if(edit){var rec=exerciseRecords.find(function(r){return r.id===edit.getAttribute('data-exercise-edit');});if(!rec)return;editingExerciseId=rec.id;$('exerciseDate').value=rec.date||today();$('exerciseType').value=rec.type||'Other';$('exerciseMinutes').value=rec.minutes||'';$('exerciseNotes').value=rec.notes||'';$('exerciseFormTitle').textContent='Edit exercise';$('exerciseSaveBtn').textContent='Save changes';$('exerciseCancelBtn').hidden=false;window.scrollTo({top:0,behavior:'smooth'});}});
 
 function showView(viewId){
- ['foodView','junkChartView','sleepView','sleepInsightsView','alarmView','exerciseView','fitnessView','insightsView','journalView','basicsView','dashboardView','mobileUsageView','settingsView','financeView'].forEach(function(id){$(id).hidden=id!==viewId;});
+ ['foodView','junkChartView','sleepView','sleepInsightsView','alarmView','exerciseView','fitnessView','insightsView','journalView','basicsView','dashboardView','mobileUsageView','financeView'].forEach(function(id){$(id).hidden=id!==viewId;});
  document.querySelectorAll('.navItem').forEach(function(btn){btn.classList.toggle('active',btn.getAttribute('data-view')===(viewId==='sleepInsightsView'?'sleepView':viewId));});
  try{localStorage.setItem('mealDiary.lastView',viewId);}catch(e){}
  if(viewId==='sleepView'){renderSleep();updateLiveSleep();}if(viewId==='sleepInsightsView'){renderInsights();}if(viewId==='fitnessView'){renderFitness();}if(viewId==='insightsView'){renderInsights();}if(viewId==='journalView'&&typeof window.journalShowList==='function'){window.journalShowList();}
@@ -8466,7 +8045,7 @@ render();
     $('sleepRange').textContent='Started at '+s.toLocaleTimeString([], {hour:'numeric',minute:'2-digit',hour12:true});
   }
   function records(){try{var r=JSON.parse(localStorage.getItem(STORE)||'[]');return Array.isArray(r)?r:[];}catch(e){return [];}}
-  function saveRecords(r){try{var previous=JSON.parse(localStorage.getItem(STORE)||'[]');r=window.__mealDiaryNormalizeSleepTimestamps(r,previous);localStorage.setItem(STORE,JSON.stringify(r));return true;}catch(e){alert('Could not save sleep history.');return false;}}
+  function saveRecords(r){try{localStorage.setItem(STORE,JSON.stringify(r));return true;}catch(e){alert('Could not save sleep history.');return false;}}
   function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
   function renderHistory(){
     var list=records(),el=$('sleepEntries');if(!el)return;
@@ -8966,7 +8545,7 @@ render();
 </div>
 
 <script>
-/* Study Tracker controller: per-session timestamps, countdown overtime, alarm, and session review. */
+/* Study Tracker controller: timestamps, countdown overtime, alarm, and session review. */
 (function(){
  const STORE='mealDiary.studySessions.v1', ACTIVE='mealDiary.studyActive.v1';
  const $=id=>document.getElementById(id); let range='7',subjectRange='7',subjectCustomStart='',subjectCustomEnd='',mode='stopwatch',session=null,tick=null,elapsedBefore=0,countdownTotal=0,alarmStarted=false,audioCtx=null,alarmOsc=null,alarmGain=null,alarmPulse=null,reviewDraft=null,productivity=0,focus=0;
@@ -8979,24 +8558,7 @@ render();
   if(r&&/^\\d{4}-\\d{2}-\\d{2}$/.test(String(r.studyDate||'')))return String(r.studyDate);
   return r&&r.startedAt&&!isNaN(new Date(r.startedAt).getTime())?dayKey(r.startedAt):'';
  };
- function timestampNow(){return new Date().toISOString()}
- function ensureStudyTimestamps(r){
-  if(!r||typeof r!=='object')return r;
-  let changed=false,stamp=timestampNow();
-  let out={...r};
-  if(!out.createdAt){out.createdAt=stamp;changed=true}
-  if(!out.updatedAt){out.updatedAt=out.createdAt||stamp;changed=true}
-  if(changed){out.timestampSource='migration';out.timestampEstimated=true}
-  return out;
- }
- function records(){
-  try{
-   let x=JSON.parse(localStorage.getItem(STORE)||'[]');if(!Array.isArray(x))return [];
-   let changed=false,list=x.map(r=>{let n=ensureStudyTimestamps(r);if(n!==r)changed=true;return n});
-   if(changed){try{localStorage.setItem(STORE,JSON.stringify(list))}catch(e){}}
-   return list;
-  }catch(e){return []}
- }
+ function records(){try{let x=JSON.parse(localStorage.getItem(STORE)||'[]');return Array.isArray(x)?x:[]}catch(e){return []}}
  function setupSubjectSuggestions(){
   const input=$('studySubject'),box=$('studySubjectSuggestions');
   if(!input||!box)return;
@@ -9030,7 +8592,7 @@ render();
   input.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
   input.addEventListener('blur',()=>setTimeout(close,140));
  }
- function save(list){try{let previous=records(),byId=new Map(previous.map(r=>[String(r.id),r])),now=timestampNow();let prepared=list.map(r=>{let old=byId.get(String(r&&r.id));let out={...(r||{})};if(old){out.createdAt=old.createdAt||out.createdAt||now;if(!out.updatedAt)out.updatedAt=old.updatedAt||out.createdAt}else{out.createdAt=out.createdAt||now;out.updatedAt=out.updatedAt||now}return out});localStorage.setItem(STORE,JSON.stringify(prepared));return true}catch(e){alert('Study records could not be saved in this browser.');return false}} function duration(r){return Math.max(0,Number(r.durationMs)||0)}
+ function save(list){try{localStorage.setItem(STORE,JSON.stringify(list));return true}catch(e){alert('Study records could not be saved in this browser.');return false}} function duration(r){return Math.max(0,Number(r.durationMs)||0)}
  function totalForDate(date,list){return list.filter(r=>historyDateKey(r)===date).reduce((n,r)=>n+duration(r),0)}
  function studyDayScore(date,list){
    let dayRecords=list.filter(r=>historyDateKey(r)===date),mins=dayRecords.reduce((n,r)=>n+duration(r),0)/60000;
@@ -9222,7 +8784,7 @@ render();
  function paintTimer(){if(!session)return;let ms=elapsed(),display=ms;if(mode==='countdown'){display=countdownTotal-ms;if(display<=0){display=Math.abs(display);if(!alarmStarted)startAlarm();$('studyTimerStatus').textContent='Countdown complete · overtime is being counted'}}$('studyTimer').textContent=fmt(display);$('studyStartPause').textContent=session.running?'Pause':'Resume';$('studyEnd').disabled=false;if(!alarmStarted)$('studyTimerStatus').textContent=session.running?'Session in progress':'Paused — resume when ready';persistActive()}
  function persistActive(){try{if(session){let snapElapsed=elapsed();let snapSession={...session};let snapBefore=elapsedBefore;if(session.running){snapBefore=snapElapsed;snapSession.segmentStart=Date.now()}localStorage.setItem(ACTIVE,JSON.stringify({session:snapSession,elapsedBefore:snapBefore,countdownTotal,mode,alarmStarted}))}else localStorage.removeItem(ACTIVE)}catch(e){}}
  function startPause(){if(!session){if(mode==='countdown'){let h=Math.max(0,Math.min(23,Number($('studyHours').value)||0)),m=Math.max(0,Math.min(59,Number($('studyMinutes').value)||0));countdownTotal=(h*60+m)*60000;if(!countdownTotal){alert('Choose a countdown duration first.');return}}else countdownTotal=0;session={id:Date.now().toString(36),startedAt:new Date().toISOString(),studyDate:dayKey(new Date()),mode,running:true,segmentStart:Date.now()};elapsedBefore=0;alarmStarted=false;stopAlarm()}else if(session.running){elapsedBefore=elapsed();session.running=false}else{session.running=true;session.segmentStart=Date.now()}persistActive();paintTimer();if(tick)clearInterval(tick);tick=setInterval(paintTimer,250)}
- function finish(){if(!session)return;let ms=elapsed();if(ms<1000){alert('Study for at least one second before finishing.');return}let completedAt=timestampNow();reviewDraft={id:session.id,startedAt:session.startedAt,studyDate:session.studyDate||dayKey(session.startedAt),endedAt:completedAt,durationMs:Math.round(ms),mode,createdAt:completedAt,updatedAt:completedAt};session=null;elapsedBefore=0;persistActive();if(tick){clearInterval(tick);tick=null}stopAlarm();$('studyTimer').textContent='00:00:00';$('studyStartPause').textContent='Start';$('studyEnd').disabled=true;$('studyTimerStatus').textContent='Session finished. Review your work.';$('studyReviewDuration').textContent=hm(Math.round(ms/60000));$('studyReviewMeta').textContent=(reviewDraft.mode==='countdown'?'Countdown':'Stopwatch')+' · Started '+new Date(reviewDraft.startedAt).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});$('studySubject').value='';$('studyTopic').value='';$('studyNotes').value='';productivity=0;focus=0;document.querySelectorAll('[data-productivity],[data-focus]').forEach(b=>b.classList.remove('active'));$('productivityLabel').textContent='Choose 1 (low) to 5 (excellent)';show('studyReviewView')}
+ function finish(){if(!session)return;let ms=elapsed();if(ms<1000){alert('Study for at least one second before finishing.');return}reviewDraft={id:session.id,startedAt:session.startedAt,studyDate:session.studyDate||dayKey(session.startedAt),endedAt:new Date().toISOString(),durationMs:Math.round(ms),mode};session=null;elapsedBefore=0;persistActive();if(tick){clearInterval(tick);tick=null}stopAlarm();$('studyTimer').textContent='00:00:00';$('studyStartPause').textContent='Start';$('studyEnd').disabled=true;$('studyTimerStatus').textContent='Session finished. Review your work.';$('studyReviewDuration').textContent=hm(Math.round(ms/60000));$('studyReviewMeta').textContent=(reviewDraft.mode==='countdown'?'Countdown':'Stopwatch')+' · Started '+new Date(reviewDraft.startedAt).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});$('studySubject').value='';$('studyTopic').value='';$('studyNotes').value='';productivity=0;focus=0;document.querySelectorAll('[data-productivity],[data-focus]').forEach(b=>b.classList.remove('active'));$('productivityLabel').textContent='Choose 1 (low) to 5 (excellent)';show('studyReviewView')}
  function selectRating(kind,val){if(kind==='productivity')productivity=val;else focus=val;document.querySelectorAll('[data-'+kind+']').forEach(b=>b.classList.toggle('active',Number(b.dataset[kind])===val));if(kind==='productivity')$('productivityLabel').textContent=['','1 · Very low','2 · Low','3 · Moderate','4 · Good','5 · Excellent'][val]}
  document.addEventListener('click',e=>{let b=e.target.closest('[data-view="insightsView"]');if(b){e.preventDefault();e.stopImmediatePropagation();show('insightsView');return}if(e.target.closest('#openStudyTrack')){show('studyLiveView');return}if(e.target.closest('#openStudyHistory')){show('studyHistoryView');return}if(e.target.closest('[data-study-back]')){show('insightsView');return}if(e.target.closest('#dismissStudyAlarm')){stopAlarm();return}let prod=e.target.closest('[data-productivity]');if(prod){selectRating('productivity',Number(prod.dataset.productivity));return}let foc=e.target.closest('[data-focus]');if(foc){selectRating('focus',Number(foc.dataset.focus));return}let m=e.target.closest('[data-study-mode]');if(m&&!session){setMode(m.dataset.studyMode);return}let applySubject=e.target.closest('#applySubjectDateRange');if(applySubject){
    let start=$('studySubjectStartDate').value,end=$('studySubjectEndDate').value,err=$('studySubjectRangeError');
@@ -9239,7 +8801,7 @@ render();
    }
    renderSubjectTotals(getSubjectDates(records()),records());return
   }let r=e.target.closest('[data-study-range]');if(r){range=r.dataset.studyRange;document.querySelectorAll('[data-study-range]').forEach(x=>x.classList.toggle('active',x===r));renderDashboard();return}let editBtn=e.target.closest('[data-study-edit]');if(editBtn){let rec=records().find(x=>String(x.id)===String(editBtn.dataset.studyEdit));if(!rec)return;let dt=new Date(rec.startedAt);$('studyEditId').value=rec.id;$('studyEditSubject').value=rec.subject||'';$('studyEditTopic').value=rec.topic||'';$('studyEditDate').value=dt.getFullYear()+'-'+String(dt.getMonth()+1).padStart(2,'0')+'-'+String(dt.getDate()).padStart(2,'0');$('studyEditTime').value=String(dt.getHours()).padStart(2,'0')+':'+String(dt.getMinutes()).padStart(2,'0');$('studyEditDuration').value=Math.round(duration(rec)/60000);$('studyEditProductivity').value=rec.productivity||'';$('studyEditFocus').value=rec.focus||'';$('studyEditNotes').value=rec.notes||'';$('studyEditModal').hidden=false;return}let editCancel=e.target.closest('[data-study-edit-cancel]');if(editCancel){$('studyEditModal').hidden=true;return}let del=e.target.closest('[data-study-delete]');if(del&&confirm('Delete this study session?')){save(records().filter(x=>x.id!==del.dataset.studyDelete));renderHistory();renderDashboard()}},true);
- $('studyEditForm').addEventListener('submit',e=>{e.preventDefault();let id=$('studyEditId').value,list=records(),idx=list.findIndex(x=>String(x.id)===String(id));if(idx<0){alert('This study session could not be found.');return}let date=$('studyEditDate').value,time=$('studyEditTime').value,dt=new Date(date+'T'+time+':00');if(!date||!time||isNaN(dt.getTime())){alert('Please enter a valid date and start time.');return}let minutes=Number($('studyEditDuration').value);if(!Number.isFinite(minutes)||minutes<0){alert('Please enter a valid duration.');return}let old=list[idx];list[idx]={...old,startedAt:dt.toISOString(),studyDate:date,subject:$('studyEditSubject').value.trim(),topic:$('studyEditTopic').value.trim(),durationMs:Math.round(minutes*60000),productivity:$('studyEditProductivity').value?Number($('studyEditProductivity').value):null,focus:$('studyEditFocus').value?Number($('studyEditFocus').value):null,notes:$('studyEditNotes').value.trim(),createdAt:old.createdAt||timestampNow(),updatedAt:timestampNow()};if(!list[idx].subject||!list[idx].topic){alert('Please fill in subject and topic.');return}if(save(list)){$('studyEditModal').hidden=true;renderHistory();renderDashboard()}});
+ $('studyEditForm').addEventListener('submit',e=>{e.preventDefault();let id=$('studyEditId').value,list=records(),idx=list.findIndex(x=>String(x.id)===String(id));if(idx<0){alert('This study session could not be found.');return}let date=$('studyEditDate').value,time=$('studyEditTime').value,dt=new Date(date+'T'+time+':00');if(!date||!time||isNaN(dt.getTime())){alert('Please enter a valid date and start time.');return}let minutes=Number($('studyEditDuration').value);if(!Number.isFinite(minutes)||minutes<0){alert('Please enter a valid duration.');return}let old=list[idx];list[idx]={...old,startedAt:dt.toISOString(),studyDate:date,subject:$('studyEditSubject').value.trim(),topic:$('studyEditTopic').value.trim(),durationMs:Math.round(minutes*60000),productivity:$('studyEditProductivity').value?Number($('studyEditProductivity').value):null,focus:$('studyEditFocus').value?Number($('studyEditFocus').value):null,notes:$('studyEditNotes').value.trim()};if(!list[idx].subject||!list[idx].topic){alert('Please fill in subject and topic.');return}if(save(list)){$('studyEditModal').hidden=true;renderHistory();renderDashboard()}});
  $('studyStartPause').addEventListener('click',startPause);$('studyEnd').addEventListener('click',()=>{if(confirm('Finish this session and review what you studied?'))finish()});$('studyReviewForm').addEventListener('submit',e=>{e.preventDefault();if(!reviewDraft)return;if(!productivity){alert('Please rate your productivity from 1 to 5.');return}let r={...reviewDraft,subject:$('studySubject').value.trim(),topic:$('studyTopic').value.trim(),productivity,focus:focus||null,notes:$('studyNotes').value.trim()};if(!r.subject||!r.topic){alert('Please fill in the subject and topic studied.');return}let list=records();list.push(r);if(!save(list))return;reviewDraft=null;renderDashboard();renderHistory();show('insightsView')});$('discardStudyReview').addEventListener('click',()=>{if(confirm('Discard this session without saving it?')){reviewDraft=null;renderDashboard();show('insightsView')}});
  // Horizontal swipes are intentionally limited to the timer card; the rest of the page remains stationary.
  const swipeCard=$('studySwipeCard');let touchStartX=0,touchStartY=0;
@@ -10077,7 +9639,6 @@ body { padding-bottom: calc(120px + env(safe-area-inset-bottom, 0px)) !important
    else if(action==='restore'&&$('importBtn'))$('importBtn').click();
    else if(action==='theme'&&$('themeToggle'))$('themeToggle').click();
    else if(action==='mobile-usage')showView('mobileUsageView');
-   else if(action==='settings'){showView('settingsView');if(window.refreshMealDiarySettings)window.refreshMealDiarySettings();}
    return;
   }
   var metric=e.target.closest('.dashboardMetric');
@@ -10629,8 +10190,6 @@ body { padding-bottom: calc(120px + env(safe-area-inset-bottom, 0px)) !important
  function dayKey(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
  function today(){return dayKey(new Date())}
  function safeRead(k,fallback){try{var v=JSON.parse(localStorage.getItem(k)||'null');return v==null?fallback:v}catch(e){return fallback}}
- function nowIso(){return new Date().toISOString()}
- function ensureTimestamps(rec){if(!rec||typeof rec!=='object')return false;var changed=false,stamp=nowIso();if(!rec.createdAt){rec.createdAt=stamp;rec.createdAtSource='migration';changed=true;}if(!rec.updatedAt){rec.updatedAt=rec.createdAt;changed=true;}return changed}
  function persist(){try{localStorage.setItem(KEY,JSON.stringify(fitnessSessions));window.exerciseRecords=fitnessSessions;return true}catch(e){alert('Could not save exercise records. Device storage may be full.');return false}}
  function persistActive(){try{if(active)localStorage.setItem(ACTIVE,JSON.stringify(active));else localStorage.removeItem(ACTIVE)}catch(e){}}
  function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
@@ -10700,18 +10259,18 @@ body { padding-bottom: calc(120px + env(safe-area-inset-bottom, 0px)) !important
  function startTick(){if(tick)clearInterval(tick);tick=setInterval(function(){$('fitnessTimer').textContent=fmt(elapsed())},250)}
  function start(){if(active){if(active.running)return;active.running=true;active.startedAt=Date.now();}else{active={type:selectedType,startedAt:Date.now(),elapsedMs:0,running:true,startedDate:today()};}persistActive();renderFitness();startTick();}
  function pause(){if(!active||!active.running)return;active.elapsedMs=elapsed();active.running=false;active.startedAt=null;persistActive();if(tick)clearInterval(tick);tick=null;renderFitness();}
- function finish(){if(!active)return;var mins=Math.floor(elapsed()/60000);if(mins<1){if(!confirm('This session is under one minute. Save it rounded up to 1 minute?'))return;mins=1;}var stamp=nowIso(),rec={id:'fit-'+Date.now()+'-'+Math.random().toString(36).slice(2,7),date:active.startedDate||today(),type:active.type,minutes:mins,notes:'',createdAt:stamp,updatedAt:stamp,source:'stopwatch'};fitnessSessions.push(rec);if(!persist())return;active=null;persistActive();if(tick)clearInterval(tick);tick=null;renderFitness();}
+ function finish(){if(!active)return;var mins=Math.floor(elapsed()/60000);if(mins<1){if(!confirm('This session is under one minute. Save it rounded up to 1 minute?'))return;mins=1;}var rec={id:'fit-'+Date.now()+'-'+Math.random().toString(36).slice(2,7),date:active.startedDate||today(),type:active.type,minutes:mins,notes:'',createdAt:new Date().toISOString(),source:'stopwatch'};fitnessSessions.push(rec);if(!persist())return;active=null;persistActive();if(tick)clearInterval(tick);tick=null;renderFitness();}
  function init(){
-  var loaded=safeRead(KEY,[]);fitnessSessions=Array.isArray(loaded)?loaded.filter(function(r){return r&&r.date&&r.type&&Number(r.minutes)>0}):[];var migrated=false;fitnessSessions.forEach(function(r){if(ensureTimestamps(r))migrated=true;});if(migrated)persist();window.exerciseRecords=fitnessSessions;
+  var loaded=safeRead(KEY,[]);fitnessSessions=Array.isArray(loaded)?loaded.filter(function(r){return r&&r.date&&r.type&&Number(r.minutes)>0}):[];window.exerciseRecords=fitnessSessions;
   active=safeRead(ACTIVE,null);if(active&&(!active.type||!['Cycling','Exercise'].includes(active.type)))active=null;
   $('fitnessManualDate').value=today();
   document.querySelectorAll('[data-fitness-type]').forEach(function(b){b.addEventListener('click',function(){if(active)return;selectedType=b.getAttribute('data-fitness-type');document.querySelectorAll('[data-fitness-type]').forEach(function(x){x.classList.toggle('active',x===b)})})});
   $('fitnessStartBtn').addEventListener('click',start);$('fitnessPauseBtn').addEventListener('click',pause);$('fitnessFinishBtn').addEventListener('click',finish);
-  $('fitnessManualForm').addEventListener('submit',function(e){e.preventDefault();var m=Number($('fitnessManualMinutes').value),date=$('fitnessManualDate').value;if(!date||!Number.isFinite(m)||m<1||m>1440){alert('Enter a valid date and duration (1–1440 minutes).');return;}var stamp=nowIso();fitnessSessions.push({id:'fit-'+Date.now()+'-'+Math.random().toString(36).slice(2,7),date:date,type:$('fitnessManualType').value,minutes:Math.round(m),notes:$('fitnessManualNotes').value.trim(),createdAt:stamp,updatedAt:stamp,source:'manual'});if(persist()){e.target.reset();$('fitnessManualDate').value=today();renderFitness();}});
+  $('fitnessManualForm').addEventListener('submit',function(e){e.preventDefault();var m=Number($('fitnessManualMinutes').value),date=$('fitnessManualDate').value;if(!date||!Number.isFinite(m)||m<1||m>1440){alert('Enter a valid date and duration (1–1440 minutes).');return;}fitnessSessions.push({id:'fit-'+Date.now()+'-'+Math.random().toString(36).slice(2,7),date:date,type:$('fitnessManualType').value,minutes:Math.round(m),notes:$('fitnessManualNotes').value.trim(),createdAt:new Date().toISOString(),source:'manual'});if(persist()){e.target.reset();$('fitnessManualDate').value=today();renderFitness();}});
   function openFitnessEditor(id){var rec=fitnessSessions.find(function(r){return r.id===id});if(!rec)return;$('fitnessEditId').value=rec.id;$('fitnessEditType').value=rec.type;$('fitnessEditDate').value=rec.date;$('fitnessEditMinutes').value=rec.minutes;$('fitnessEditNotes').value=rec.notes||'';$('fitnessEditDialog').showModal();}
   function closeFitnessEditor(){$('fitnessEditDialog').close();}
   $('fitnessEditClose').addEventListener('click',closeFitnessEditor);$('fitnessEditCancel').addEventListener('click',closeFitnessEditor);
-  $('fitnessEditForm').addEventListener('submit',function(e){e.preventDefault();var rec=fitnessSessions.find(function(r){return r.id===$('fitnessEditId').value});if(!rec)return;var date=$('fitnessEditDate').value,mins=Number($('fitnessEditMinutes').value);if(!date||!Number.isFinite(mins)||mins<1||mins>1440){alert('Enter a valid date and duration (1–1440 minutes).');return;}rec.type=$('fitnessEditType').value;rec.date=date;rec.minutes=Math.round(mins);rec.notes=$('fitnessEditNotes').value.trim();rec.updatedAt=nowIso();if(!rec.createdAt){rec.createdAt=rec.updatedAt;rec.createdAtSource='migration';}if(persist()){closeFitnessEditor();renderFitness();}});
+  $('fitnessEditForm').addEventListener('submit',function(e){e.preventDefault();var rec=fitnessSessions.find(function(r){return r.id===$('fitnessEditId').value});if(!rec)return;var date=$('fitnessEditDate').value,mins=Number($('fitnessEditMinutes').value);if(!date||!Number.isFinite(mins)||mins<1||mins>1440){alert('Enter a valid date and duration (1–1440 minutes).');return;}rec.type=$('fitnessEditType').value;rec.date=date;rec.minutes=Math.round(mins);rec.notes=$('fitnessEditNotes').value.trim();if(persist()){closeFitnessEditor();renderFitness();}});
   $('fitnessHistory').addEventListener('click',function(e){var edit=e.target.closest('[data-fit-edit]'),del=e.target.closest('[data-fit-delete]');if(edit){openFitnessEditor(edit.getAttribute('data-fit-edit'));}else if(del){var id=del.getAttribute('data-fit-delete');if(confirm('Delete this activity session?')){fitnessSessions=fitnessSessions.filter(function(r){return r.id!==id});if(persist())renderFitness();}}});
   document.querySelectorAll('[data-fitness-range]').forEach(function(b){b.addEventListener('click',function(){scoreRange=b.getAttribute('data-fitness-range');document.querySelectorAll('[data-fitness-range]').forEach(function(x){x.classList.toggle('active',x===b)});renderFitness()})});
   document.querySelectorAll('[data-fitness-time-range]').forEach(function(b){b.addEventListener('click',function(){timeRange=b.getAttribute('data-fitness-time-range');document.querySelectorAll('[data-fitness-time-range]').forEach(function(x){x.classList.toggle('active',x===b)});renderFitness()})});
@@ -10815,17 +10374,16 @@ document.addEventListener('click',function(event){
  function readCategoryIcons(){try{var v=JSON.parse(localStorage.getItem(financeCategoryIconStoreKey)||'{"expense":{},"income":{}}');return {expense:v.expense&&typeof v.expense==='object'?v.expense:{},income:v.income&&typeof v.income==='object'?v.income:{}}}catch(e){return {expense:{},income:{}}}}
  function saveCategoryIcons(v){localStorage.setItem(financeCategoryIconStoreKey,JSON.stringify(v))}
  function categoriesFor(t){return (readCustomCategories()[t]||[]).slice()}
- function stampFinanceRows(rows,previous){var now=new Date().toISOString(),old={};(previous||[]).forEach(function(x){if(x&&x.id!=null)old[String(x.id)]=x});rows.forEach(function(x){if(!x||typeof x!=='object')return;var prior=old[String(x.id)],created=x.createdAt||(prior&&prior.createdAt)||(Number(x.created)>0?new Date(Number(x.created)).toISOString():now);x.createdAt=created;x.updatedAt=(prior&&JSON.stringify(prior)!==JSON.stringify(x))?now:(x.updatedAt||created);if(!x.createdAt||!x.updatedAt)x.timestampSource='migration';});return rows}
- function read(){try{var a=JSON.parse(localStorage.getItem(KEY)||'[]');if(!Array.isArray(a))return [];var before=JSON.stringify(a),now=new Date().toISOString();a.forEach(function(x){if(!x||typeof x!=='object')return;if(!x.createdAt){x.createdAt=Number(x.created)>0?new Date(Number(x.created)).toISOString():now;x.timestampSource='migration'}if(!x.updatedAt){x.updatedAt=x.createdAt;x.timestampSource=x.timestampSource||'migration'}});if(JSON.stringify(a)!==before)localStorage.setItem(KEY,JSON.stringify(a));return a}catch(e){return []}}
- function save(a){var prior=[];try{prior=JSON.parse(localStorage.getItem(KEY)||'[]')||[]}catch(e){};var old={};(Array.isArray(prior)?prior:[]).forEach(function(x){if(x&&x.id!=null)old[String(x.id)]=x});var now=new Date().toISOString();a.forEach(function(x){if(!x||typeof x!=='object')return;var p=old[String(x.id)];if(!x.createdAt)x.createdAt=(p&&p.createdAt)||(Number(x.created)>0?new Date(Number(x.created)).toISOString():now);if(!x.updatedAt||p&&JSON.stringify(p)!==JSON.stringify(x))x.updatedAt=now;if(!p&&!x.timestampSource){} });localStorage.setItem(KEY,JSON.stringify(a))}
- function readSavings(){try{var a=JSON.parse(localStorage.getItem(SAVINGS_KEY)||'[]');if(!Array.isArray(a))return [];var changed=false,now=new Date().toISOString();a.forEach(function(x){if(!x||typeof x!=='object')return;if(!x.createdAt){x.createdAt=Number(x.created)>0?new Date(Number(x.created)).toISOString():now;x.timestampSource='migration';changed=true}if(!x.updatedAt){x.updatedAt=x.createdAt;x.timestampSource=x.timestampSource||'migration';changed=true}});if(changed)localStorage.setItem(SAVINGS_KEY,JSON.stringify(a));return a}catch(e){return []}}
- function saveSavings(a){try{var old=[];try{old=JSON.parse(localStorage.getItem(SAVINGS_KEY)||'[]')||[]}catch(e){};var by={};(Array.isArray(old)?old:[]).forEach(function(x){if(x&&x.id!=null)by[String(x.id)]=x});var now=new Date().toISOString();a.forEach(function(x){var p=by[String(x.id)];if(!x.createdAt)x.createdAt=(p&&p.createdAt)||(Number(x.created)>0?new Date(Number(x.created)).toISOString():now);if(!x.updatedAt||p&&JSON.stringify(p)!==JSON.stringify(x))x.updatedAt=now});localStorage.setItem(SAVINGS_KEY,JSON.stringify(a));return true}catch(e){alert('Could not save savings on this device. Your previous savings records have not been changed.');return false}}
+ function read(){try{var a=JSON.parse(localStorage.getItem(KEY)||'[]');return Array.isArray(a)?a:[]}catch(e){return []}}
+ function save(a){localStorage.setItem(KEY,JSON.stringify(a))}
+ function readSavings(){try{var a=JSON.parse(localStorage.getItem(SAVINGS_KEY)||'[]');return Array.isArray(a)?a:[]}catch(e){return []}}
+ function saveSavings(a){try{localStorage.setItem(SAVINGS_KEY,JSON.stringify(a));return true}catch(e){alert('Could not save savings on this device. Your previous savings records have not been changed.');return false}}
  function savingsTotals(){var entries=readSavings(),tx=read(),nowMonth=dateKey(new Date()).slice(0,7),overall=0,monthly=0;entries.forEach(function(x){var amount=Number(x.amount)||0,delta=x.type==='deposit'?amount:(x.type==='withdrawal'?-amount:0);overall+=delta;if(String(x.date||'').slice(0,7)===nowMonth)monthly+=delta});tx.forEach(function(x){if(x&&x.type!=='income'&&x.funding){var spent=Math.max(0,Number(x.funding.savings)||0);overall-=spent;if(String(x.date||'').slice(0,7)===nowMonth)monthly-=spent}});return {overall:Math.max(0,overall),monthly:monthly}}
  var GOALS_KEY='mealDiary.finance.goals.v1',GOAL_CATEGORY_RATIOS_KEY='mealDiary.finance.goalCategoryRatios.v1',goalActionMode='',goalActionId='',goalCategoryFilter='All',goalActionFormHome=$('financeGoalActionForm').parentNode,goalCategoryPanelMode='',goalCategoryPanelName='',allGoalDistributionMode='';
  var GOAL_CATEGORIES=['Immediate Necessity','Short-Term Goal','Long-Term Goal','Necessity','Desire','Instant Self-Pleasure','Good to Have'];
  function goalCategoryName(g){return GOAL_CATEGORIES.indexOf(g&&g.category)>=0?g.category:'Uncategorised'}
- function readGoals(){try{var a=JSON.parse(localStorage.getItem(GOALS_KEY)||'[]');if(!Array.isArray(a))return [];var changed=false,now=new Date().toISOString();a.forEach(function(g){if(!g||typeof g!=='object')return;if(!g.createdAt){g.createdAt=Number(g.created)>0?new Date(Number(g.created)).toISOString():now;g.timestampSource='migration';changed=true}if(!g.updatedAt){g.updatedAt=g.createdAt;g.timestampSource=g.timestampSource||'migration';changed=true}if(!Array.isArray(g.history))g.history=[];g.history.forEach(function(h){if(!h||typeof h!=='object')return;if(!h.createdAt){h.createdAt=Number(h.created)>0?new Date(Number(h.created)).toISOString():now;h.timestampSource='migration';changed=true}if(!h.updatedAt){h.updatedAt=h.createdAt;h.timestampSource=h.timestampSource||'migration';changed=true}})});if(changed)localStorage.setItem(GOALS_KEY,JSON.stringify(a));return a}catch(e){return []}}
- function saveGoals(a){try{var old=[];try{old=JSON.parse(localStorage.getItem(GOALS_KEY)||'[]')||[]}catch(e){};var by={};(Array.isArray(old)?old:[]).forEach(function(g){if(g&&g.id!=null)by[String(g.id)]=g});var now=new Date().toISOString();a.forEach(function(g){if(!g||typeof g!=='object')return;var prior=by[String(g.id)];if(!g.createdAt)g.createdAt=(prior&&prior.createdAt)||(Number(g.created)>0?new Date(Number(g.created)).toISOString():now);if(!g.updatedAt||prior&&JSON.stringify(prior)!==JSON.stringify(g))g.updatedAt=now;var oldHistory={};(prior&&Array.isArray(prior.history)?prior.history:[]).forEach(function(h){if(h&&h.id!=null)oldHistory[String(h.id)]=h});(Array.isArray(g.history)?g.history:[]).forEach(function(h){if(!h||typeof h!=='object')return;var ph=oldHistory[String(h.id)];if(!h.createdAt)h.createdAt=(ph&&ph.createdAt)||(Number(h.created)>0?new Date(Number(h.created)).toISOString():now);if(!h.updatedAt||ph&&JSON.stringify(ph)!==JSON.stringify(h))h.updatedAt=now})});localStorage.setItem(GOALS_KEY,JSON.stringify(a));return true}catch(e){alert('Could not save savings goals on this device. Your previous goals have not been changed.');return false}}
+ function readGoals(){try{var a=JSON.parse(localStorage.getItem(GOALS_KEY)||'[]');return Array.isArray(a)?a:[]}catch(e){return []}}
+ function saveGoals(a){try{localStorage.setItem(GOALS_KEY,JSON.stringify(a));return true}catch(e){alert('Could not save savings goals on this device. Your previous goals have not been changed.');return false}}
  function activeGoalsTotal(){return readGoals().filter(function(g){return g&&g.status!=='purchased'}).reduce(function(t,g){return t+(Number(g.allocated)||0)},0)}
  function sharedAvailableBalance(rewardDays){var a=read(),income=0,expenses=0,rewardSpent=0;a.forEach(function(x){var v=Number(x.amount)||0;if(x.type==='income')income+=v;else{expenses+=v;if(x.funding)rewardSpent+=Math.max(0,Number(x.funding.rewards)||0)}});var days=Array.isArray(rewardDays)?rewardDays:null;if(!days){var rewardState={};try{rewardState=JSON.parse(localStorage.getItem('mealDiary.finance.rewards.v1')||'{}')||{}}catch(e){}days=Array.isArray(rewardState.days)?rewardState.days:[]}var rewardAllocated=days.reduce(function(t,d){return t+(Number(d&&d.allocated)>0?Number(d.allocated):0)},0);return income-expenses-savingsTotals().overall-activeGoalsTotal()-rewardAllocated+rewardSpent-basicsRewardAllocated()}
  function rewardSpendTotals(){var tx=read(),spent=0;tx.forEach(function(x){if(x&&x.type!=='income'&&x.funding)spent+=Math.max(0,Number(x.funding.rewards)||0)});return spent}
@@ -10834,7 +10392,7 @@ document.addEventListener('click',function(event){
  function currentAvailableBalance(){return sharedAvailableBalance()}
  
  var BASICS_REWARD_KEY='mealDiary.finance.basicsTaskRewards.v1';
- function readBasicsRewardLedger(){try{var v=JSON.parse(localStorage.getItem(BASICS_REWARD_KEY)||'[]');if(!Array.isArray(v))return [];var migrated=false,now=new Date().toISOString();v.forEach(function(x){if(!x||typeof x!=='object')return;if(!x.createdAt){x.createdAt=Number(x.created)>0?new Date(Number(x.created)).toISOString():now;x.timestampSource='migration';migrated=true;}if(!x.updatedAt){x.updatedAt=x.createdAt||now;x.timestampSource=x.timestampSource||'migration';migrated=true;}});if(migrated)localStorage.setItem(BASICS_REWARD_KEY,JSON.stringify(v));return v;}catch(e){return []}}
+ function readBasicsRewardLedger(){try{var v=JSON.parse(localStorage.getItem(BASICS_REWARD_KEY)||'[]');return Array.isArray(v)?v:[]}catch(e){return []}}
  function saveBasicsRewardLedger(v){try{localStorage.setItem(BASICS_REWARD_KEY,JSON.stringify(v));return true}catch(e){return false}}
  function basicsRewardAllocated(){return readBasicsRewardLedger().reduce(function(t,x){return t+Math.max(0,Number(x&&x.allocated)||0)},0)}
  function allocateBasicsTaskRewards(){
@@ -10842,7 +10400,7 @@ document.addEventListener('click',function(event){
   ledger.sort(function(a,b){return String(a.date||'').localeCompare(String(b.date||''))||Number(a.created||0)-Number(b.created||0)});
   for(var i=0;i<ledger.length&&available>0;i++){
    var entry=ledger[i],pending=Math.max(0,Number(entry.pending)||0),take=Math.min(pending,available);
-   if(take>0){entry.pending=Math.round((pending-take)*100)/100;entry.allocated=Math.round((Math.max(0,Number(entry.allocated)||0)+take)*100)/100;entry.updatedAt=new Date().toISOString();available=Math.round((available-take)*100)/100;changed=true;}
+   if(take>0){entry.pending=Math.round((pending-take)*100)/100;entry.allocated=Math.round((Math.max(0,Number(entry.allocated)||0)+take)*100)/100;available=Math.round((available-take)*100)/100;changed=true;}
   }
   if(changed)saveBasicsRewardLedger(ledger);
   return changed;
@@ -10853,7 +10411,7 @@ document.addEventListener('click',function(event){
   var ledger=readBasicsRewardLedger(),entryId=String(data.taskId)+'@'+String(data.date);
   var existing=ledger.find(function(x){return x&&x.id===entryId});
   if(existing)return existing;
-  var rewardCreatedAt=new Date().toISOString(),entry={id:entryId,taskId:String(data.taskId),taskName:String(data.taskName||'Basics task'),date:String(data.date),amount:Math.round(amount*100)/100,pending:Math.round(amount*100)/100,allocated:0,created:Date.now(),createdAt:rewardCreatedAt,updatedAt:rewardCreatedAt};
+  var entry={id:entryId,taskId:String(data.taskId),taskName:String(data.taskName||'Basics task'),date:String(data.date),amount:Math.round(amount*100)/100,pending:Math.round(amount*100)/100,allocated:0,created:Date.now()};
   ledger.push(entry);if(!saveBasicsRewardLedger(ledger))return false;
   allocateBasicsTaskRewards();
   if(typeof render==='function')render();
@@ -11065,7 +10623,7 @@ document.addEventListener('click',function(event){
    var total=savingsTotals(),available=currentAvailableBalance();
    if(savingsAction==='deposit'&&amount>available+0.000001){alert('You cannot add more than your available balance ('+money(Math.max(0,available))+').');return}
    if(savingsAction==='withdrawal'&&amount>total.overall+0.000001){alert('Your overall savings are only '+money(total.overall)+'.');return}
-   var entries=readSavings(),savingStamp=new Date().toISOString();entries.push({id:'saving-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8),type:savingsAction,amount:amount,date:date,created:String(Date.now()),createdAt:savingStamp,updatedAt:savingStamp});
+   var entries=readSavings();entries.push({id:'saving-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8),type:savingsAction,amount:amount,date:date,created:String(Date.now())});
    if(!saveSavings(entries))return;
    closeSavings();render();
  });
@@ -11167,7 +10725,7 @@ document.addEventListener('click',function(event){
  $('financeGoalEditForm').addEventListener('submit',function(e){e.preventDefault();if(!editingGoalId)return;var name=$('financeGoalEditName').value.trim(),target=Math.round(Number($('financeGoalEditTarget').value)*100)/100,deadline=$('financeGoalEditDeadline').value,category=$('financeGoalEditCategory').value;if(!name){$('financeGoalEditName').focus();return}if(!Number.isFinite(target)||target<=0){$('financeGoalEditTarget').focus();return}if(category!=='Uncategorised'&&GOAL_CATEGORIES.indexOf(category)<0){$('financeGoalEditCategory').focus();return}var goals=readGoals(),g=goals.find(function(x){return String(x.id)===String(editingGoalId)});if(!g){closeGoalEditor();return}var previousCategory=goalCategoryName(g);g.name=name;g.target=target;g.deadline=deadline||'';if(category==='Uncategorised')delete g.category;else g.category=category;var nextCategory=goalCategoryName(g);if(nextCategory!==previousCategory){delete g.allocationPercent;normalizeCategoryRatios(goals,previousCategory);addGoalToCategoryRatios(goals,nextCategory,g)}if(!saveGoals(goals))return;closeGoalEditor();render();renderGoals()});
  $('financeGoalsList').addEventListener('click',function(e){var b=e.target.closest('[data-goal-action]');if(!b)return;var id=b.dataset.goalId,mode=b.dataset.goalAction;if(mode==='edit'){var goals=readGoals(),g=goals.find(function(x){return String(x.id)===String(id)});if(!g)return;editingGoalId=String(id);$('financeGoalEditName').value=g.name||'';$('financeGoalEditTarget').value=Number(g.target)||'';$('financeGoalEditDeadline').value=g.deadline||'';$('financeGoalEditCategory').value=goalCategoryName(g);$('financeGoalEditOverlay').hidden=false;$('financeGoalEditName').focus();return}if(mode==='delete'){var goals=readGoals(),g=goals.find(function(x){return String(x.id)===String(id)});if(!g)return;var isPurchased=g.status==='purchased',message=isPurchased?'Remove this completed goal from your goals list? Its purchase expense will remain in your transaction history.':'Delete this goal? Any allocated money will be returned to your available balance.';if(!confirm(message))return;var deletedCategory=goalCategoryName(g),remainingGoals=goals.filter(function(x){return String(x.id)!==String(id)});if(g.status!=='purchased')normalizeCategoryRatios(remainingGoals,deletedCategory);if(!saveGoals(remainingGoals))return;render();renderGoals();return}startGoalAction(mode,id)});
  $('financeGoalActionCancel').addEventListener('click',function(){restoreGoalActionForm();$('financeGoalActionForm').hidden=true;goalActionMode='';goalActionId=''});
- $('financeGoalActionForm').addEventListener('submit',function(e){e.preventDefault();var amount=Math.round(Number($('financeGoalActionAmount').value)*100)/100;if(!Number.isFinite(amount)||amount<=0){$('financeGoalActionAmount').focus();return}var goals=readGoals(),goal=goals.find(function(g){return String(g.id)===goalActionId});if(!goal||goal.status==='purchased')return;var available=currentAvailableBalance(),allocated=Number(goal.allocated)||0,now=dateKey(new Date()),created=String(Date.now()),history=Array.isArray(goal.history)?goal.history:[];if(goalActionMode==='contribute'){var room=Math.max(0,Number(goal.target)-allocated);if(amount>room+0.000001){alert('This goal needs only '+money(room)+' more to reach its target.');return}goal.allocated=allocated+amount;history.push({id:'goal-entry-'+created,type:'contribution',amount:amount,date:now,created:created,createdAt:new Date().toISOString(),updatedAt:new Date().toISOString()});}else if(goalActionMode==='release'){if(amount>allocated+0.000001){alert('This goal has only '+money(allocated)+' allocated.');return}goal.allocated=Math.max(0,allocated-amount);history.push({id:'goal-entry-'+created,type:'release',amount:amount,date:now,created:created,createdAt:new Date().toISOString(),updatedAt:new Date().toISOString()});}else if(goalActionMode==='purchase'){var spendableAvailable=Math.max(0,available);if(amount>spendableAvailable+allocated+0.000001){alert('This purchase exceeds this goal allocation plus your non-negative available balance of '+money(spendableAvailable+allocated)+'.');return}var tx=read(),txId='goal-purchase-'+created;var goalPurchaseStamp=new Date().toISOString();tx.push({id:txId,created:created,createdAt:goalPurchaseStamp,updatedAt:goalPurchaseStamp,type:'expense',amount:amount,category:'Goal purchase',description:goal.name,date:now,method:'Other'});save(tx);goal.purchaseAmount=amount;goal.purchasedDate=now;goal.status='purchased';goal.allocated=0;normalizeCategoryRatios(goals,goalCategoryName(goal));history.push({id:'goal-entry-'+created,type:'purchase',amount:amount,date:now,created:created,createdAt:new Date().toISOString(),updatedAt:new Date().toISOString(),transactionId:txId});}else return;goal.history=history;if(!saveGoals(goals))return;restoreGoalActionForm();$('financeGoalActionForm').hidden=true;goalActionMode='';goalActionId='';render();renderGoals()});
+ $('financeGoalActionForm').addEventListener('submit',function(e){e.preventDefault();var amount=Math.round(Number($('financeGoalActionAmount').value)*100)/100;if(!Number.isFinite(amount)||amount<=0){$('financeGoalActionAmount').focus();return}var goals=readGoals(),goal=goals.find(function(g){return String(g.id)===goalActionId});if(!goal||goal.status==='purchased')return;var available=currentAvailableBalance(),allocated=Number(goal.allocated)||0,now=dateKey(new Date()),created=String(Date.now()),history=Array.isArray(goal.history)?goal.history:[];if(goalActionMode==='contribute'){var room=Math.max(0,Number(goal.target)-allocated);if(amount>room+0.000001){alert('This goal needs only '+money(room)+' more to reach its target.');return}goal.allocated=allocated+amount;history.push({id:'goal-entry-'+created,type:'contribution',amount:amount,date:now,created:created});}else if(goalActionMode==='release'){if(amount>allocated+0.000001){alert('This goal has only '+money(allocated)+' allocated.');return}goal.allocated=Math.max(0,allocated-amount);history.push({id:'goal-entry-'+created,type:'release',amount:amount,date:now,created:created});}else if(goalActionMode==='purchase'){var spendableAvailable=Math.max(0,available);if(amount>spendableAvailable+allocated+0.000001){alert('This purchase exceeds this goal allocation plus your non-negative available balance of '+money(spendableAvailable+allocated)+'.');return}var tx=read(),txId='goal-purchase-'+created;tx.push({id:txId,created:created,type:'expense',amount:amount,category:'Goal purchase',description:goal.name,date:now,method:'Other'});save(tx);goal.purchaseAmount=amount;goal.purchasedDate=now;goal.status='purchased';goal.allocated=0;normalizeCategoryRatios(goals,goalCategoryName(goal));history.push({id:'goal-entry-'+created,type:'purchase',amount:amount,date:now,created:created,transactionId:txId});}else return;goal.history=history;if(!saveGoals(goals))return;restoreGoalActionForm();$('financeGoalActionForm').hidden=true;goalActionMode='';goalActionId='';render();renderGoals()});
  $('financeAddBtn').addEventListener('click',open);$('financeChartBtn').addEventListener('click',openFinanceChart);document.querySelectorAll('[data-chart-range]').forEach(function(b){b.addEventListener('click',function(){if(b.dataset.chartRange==='custom'){financeChartRangeMode='custom';$('financeChartCustomRange').hidden=false;document.querySelectorAll('[data-chart-range]').forEach(function(x){x.classList.toggle('active',x===b)});if(!$('financeChartStartDate').value||!$('financeChartEndDate').value)financeChartSetRange('custom');}else financeChartSetRange(b.dataset.chartRange)})});$('financeChartApplyRange').addEventListener('click',function(){var a=$('financeChartStartDate').value,b=$('financeChartEndDate').value;if(!a||!b||a>b){alert('Please choose a valid date range.');return}financeChartRangeStart=a;financeChartRangeEnd=b;financeChartRangeMode='custom';renderFinanceChartForRange()});$('financeChartClose').addEventListener('click',closeFinanceChart);$('financeChartModal').addEventListener('click',function(e){if(e.target===$('financeChartModal'))closeFinanceChart()});$('financeCloseBtn').addEventListener('click',close);$('financeCancelBtn').addEventListener('click',close);$('financeModal').addEventListener('click',function(e){if(e.target===$('financeModal'))close()});
  document.querySelectorAll('[data-finance-type]').forEach(function(b){b.addEventListener('click',function(){setType(b.dataset.financeType)})});
  $('financeCategoryChoices').addEventListener('click',function(e){var b=e.target.closest('[data-finance-category]');if(!b)return;var chosen=b.dataset.financeCategory;if(chosen==='__add__'){openCategoryManager();return}$('financeCategory').value=chosen;renderCategoryChoices()});
@@ -11194,7 +10752,7 @@ document.addEventListener('click',function(event){
  $('financeDateStrip').addEventListener('touchstart',function(e){if(e.touches&&e.touches.length===1)financeTouchStart={x:e.touches[0].clientX,y:e.touches[0].clientY}},{passive:true});
  $('financeDateStrip').addEventListener('touchend',function(e){if(financePeriod!=='daily'||!financeTouchStart||!e.changedTouches||!e.changedTouches.length)return;var dx=e.changedTouches[0].clientX-financeTouchStart.x,dy=e.changedTouches[0].clientY-financeTouchStart.y;financeTouchStart=null;if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy)){var next=parseDate(selectedDate);next.setDate(next.getDate()+(dx<0?7:-7));selectedDate=dateKey(next);render()}},{passive:true});
 
- $('financeForm').addEventListener('submit',function(e){e.preventDefault();var amount=Math.round(Number($('financeAmount').value)*100)/100;if(!Number.isFinite(amount)||amount<=0){$('financeAmount').focus();return}var category=$('financeCategory').value;if(!category){openCategoryManager();return}var date=$('financeDate').value,a=read(),record={type:type,amount:amount,category:category,description:$('financeDescription').value.trim(),date:date,method:$('financeMethod').value};if(type==='expense'){var checked=validateFunding(amount);if(!checked.ok){alert(checked.message);return}record.funding=checked.funding}else if(editing){var old=a.find(function(x){return String(x.id)===editing});if(old&&old.funding)delete record.funding}if(editing){var index=a.findIndex(function(x){return String(x.id)===editing});if(index<0)return;record.createdAt=a[index].createdAt||new Date(Number(a[index].created)||Date.now()).toISOString();record.updatedAt=new Date().toISOString();a[index]=Object.assign({},a[index],record)}else{var created=String(Date.now()),stamp=new Date().toISOString();record.id=created;record.created=created;record.createdAt=stamp;record.updatedAt=stamp;a.push(record)}try{save(a)}catch(err){alert('Could not save this transaction. Your previous records have not been changed.');return}selectedDate=date;editing=null;close();render();if(window.MealDiaryFinance&&typeof window.MealDiaryFinance.refresh==='function')window.MealDiaryFinance.refresh();});
+ $('financeForm').addEventListener('submit',function(e){e.preventDefault();var amount=Math.round(Number($('financeAmount').value)*100)/100;if(!Number.isFinite(amount)||amount<=0){$('financeAmount').focus();return}var category=$('financeCategory').value;if(!category){openCategoryManager();return}var date=$('financeDate').value,a=read(),record={type:type,amount:amount,category:category,description:$('financeDescription').value.trim(),date:date,method:$('financeMethod').value};if(type==='expense'){var checked=validateFunding(amount);if(!checked.ok){alert(checked.message);return}record.funding=checked.funding}else if(editing){var old=a.find(function(x){return String(x.id)===editing});if(old&&old.funding)delete record.funding}if(editing){var index=a.findIndex(function(x){return String(x.id)===editing});if(index<0)return;a[index]=Object.assign({},a[index],record)}else{var created=String(Date.now());record.id=created;record.created=created;a.push(record)}try{save(a)}catch(err){alert('Could not save this transaction. Your previous records have not been changed.');return}selectedDate=date;editing=null;close();render();if(window.MealDiaryFinance&&typeof window.MealDiaryFinance.refresh==='function')window.MealDiaryFinance.refresh();});
 
  render();
 })();
@@ -11725,7 +11283,7 @@ document.addEventListener('click',function(event){
   }
 }
 </style>
-
+\n
 <script id="upi-qr-scanner-logic">
 (function(){
   var overlay=document.getElementById('upiScannerOverlay');
@@ -12153,13 +11711,13 @@ document.addEventListener('click',function(event){
  var NAMES=['Food','Sleep','Meditation','Journaling','Exercise','Study'];
  var $=function(id){return document.getElementById(id)};
  function parse(key,fallback){try{var v=JSON.parse(localStorage.getItem(key)||'null');return v==null?fallback:v}catch(e){return fallback}}
- function save(state){var old=parse(STORE,{days:[]}),prior={};(Array.isArray(old.days)?old.days:[]).forEach(function(d){if(d&&d.date)prior[String(d.date)]=d});var now=new Date().toISOString();(Array.isArray(state.days)?state.days:[]).forEach(function(d){if(!d||!d.date)return;var p=prior[String(d.date)];if(!d.createdAt)d.createdAt=(p&&p.createdAt)||d.finalizedAt||now;if(!d.updatedAt||p&&JSON.stringify(p)!==JSON.stringify(d))d.updatedAt=d.lastRecalculatedAt||now});localStorage.setItem(STORE,JSON.stringify(state))}
+ function save(state){localStorage.setItem(STORE,JSON.stringify(state))}
  function key(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
  function shift(k,n){var d=new Date(k+'T12:00:00');d.setDate(d.getDate()+n);return key(d)}
  function num(v){v=Number(v);return Number.isFinite(v)&&v>0?v:0}
  function average(a){return a.length?a.reduce(function(x,y){return x+y},0)/a.length:0}
  function fmt(v){return '₹'+(Number(v)||0).toLocaleString('en-IN',{maximumFractionDigits:2})}
- function readState(){var s=parse(STORE,{days:[],startDate:DEFAULT_START});if(!s||!Array.isArray(s.days))s={days:[],startDate:DEFAULT_START};if(!/^\d{4}-\d{2}-\d{2}$/.test(String(s.startDate||'')))s.startDate=DEFAULT_START;var changed=false,now=new Date().toISOString();s.days.forEach(function(d){if(!d||typeof d!=='object')return;if(!d.createdAt){d.createdAt=d.finalizedAt||now;d.timestampSource='migration';changed=true}if(!d.updatedAt){d.updatedAt=d.lastRecalculatedAt||d.createdAt;d.timestampSource=d.timestampSource||'migration';changed=true}});if(changed)save(s);return s}
+ function readState(){var s=parse(STORE,{days:[],startDate:DEFAULT_START});if(!s||!Array.isArray(s.days))s={days:[],startDate:DEFAULT_START};if(!/^\d{4}-\d{2}-\d{2}$/.test(String(s.startDate||'')))s.startDate=DEFAULT_START;return s}
  function readRows(k){var v=parse(k,[]);return Array.isArray(v)?v:[]}
  function buildSleepMap(){
   var rows=readRows('mealDiary.sleepRecords.v1').filter(function(r){if(!r||!r.startedAt||!r.wokeAt)return false;var st=new Date(r.startedAt),en=new Date(r.wokeAt);return Number.isFinite(st.getTime())&&Number.isFinite(en.getTime())&&en>st});
@@ -12446,8 +12004,8 @@ document.addEventListener('click',function(event){
  var KEY='mealDiary.finance.investments.v1',TXKEY='mealDiary.finance.transactions.v1',SAVKEY='mealDiary.finance.savings.v1',REWARDKEY='mealDiary.finance.rewards.v1',BASICS_REWARD_KEY='mealDiary.finance.basicsTaskRewards.v1';
  var $=function(id){return document.getElementById(id)},money=function(v){return '₹'+Number(v||0).toLocaleString('en-IN',{maximumFractionDigits:2})},today=function(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')},round=function(v){return Math.round((Number(v)||0)*100)/100},uid=function(){return 'inv-'+Date.now()+'-'+Math.random().toString(36).slice(2,8)},esc=function(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
  var state={events:[],manualPrices:{},quotes:{}},editorMode='';
- function load(){try{var v=JSON.parse(localStorage.getItem(KEY)||'{}')||{};state={events:Array.isArray(v.events)?v.events:[],manualPrices:v.manualPrices&&typeof v.manualPrices==='object'?v.manualPrices:{},quotes:v.quotes&&typeof v.quotes==='object'?v.quotes:{}};var changed=false,now=new Date().toISOString();state.events.forEach(function(x){if(!x||typeof x!=='object')return;if(!x.createdAt){x.createdAt=Number(x.created)>0?new Date(Number(x.created)).toISOString():now;x.timestampSource='migration';changed=true}if(!x.updatedAt){x.updatedAt=x.createdAt;x.timestampSource=x.timestampSource||'migration';changed=true}});if(changed)localStorage.setItem(KEY,JSON.stringify(state))}catch(e){state={events:[],manualPrices:{},quotes:{}}}}
- function save(){var prior=[];try{var old=JSON.parse(localStorage.getItem(KEY)||'{}')||{};prior=Array.isArray(old.events)?old.events:[]}catch(e){};var by={};prior.forEach(function(x){if(x&&x.id!=null)by[String(x.id)]=x});var now=new Date().toISOString();state.events.forEach(function(x){var p=by[String(x.id)];if(!x.createdAt)x.createdAt=(p&&p.createdAt)||(Number(x.created)>0?new Date(Number(x.created)).toISOString():now);if(!x.updatedAt||p&&JSON.stringify(p)!==JSON.stringify(x))x.updatedAt=now});localStorage.setItem(KEY,JSON.stringify(state))}
+ function load(){try{var v=JSON.parse(localStorage.getItem(KEY)||'{}')||{};state={events:Array.isArray(v.events)?v.events:[],manualPrices:v.manualPrices&&typeof v.manualPrices==='object'?v.manualPrices:{},quotes:v.quotes&&typeof v.quotes==='object'?v.quotes:{}}}catch(e){state={events:[],manualPrices:{},quotes:{}}}}
+ function save(){localStorage.setItem(KEY,JSON.stringify(state))}
  function txRead(){try{var a=JSON.parse(localStorage.getItem(TXKEY)||'[]');return Array.isArray(a)?a:[]}catch(e){return []}}
  function txWrite(a){localStorage.setItem(TXKEY,JSON.stringify(a))}
  function savingsBalance(){var entries=[];try{entries=JSON.parse(localStorage.getItem(SAVKEY)||'[]')||[]}catch(e){}var n=Array.isArray(entries)?entries.reduce(function(t,x){return t+(x.type==='deposit'?Number(x.amount)||0:-(Number(x.amount)||0))},0):0;txRead().forEach(function(x){if(x&&x.type!=='income'&&x.funding)n-=Math.max(0,Number(x.funding.savings)||0)});return Math.max(0,n)}
@@ -12494,12 +12052,12 @@ document.addEventListener('click',function(event){
  function showMessage(msg){alert(msg);render();if(window.MealDiaryFinance&&typeof window.MealDiaryFinance.refresh==='function')window.MealDiaryFinance.refresh()}
  function submit(e){e.preventDefault();var mode=editorMode,date=$('invDate')?$('invDate').value:today(),events=state.events.slice();
   if(mode==='deposit'){var amount=round($('invAmount').value),source=$('invSource').value,b=sourceBalances();if(!amount||amount<=0){alert('Enter a valid amount.');return}if(amount>b[source]+.009){alert('Insufficient '+source+' funds. Available: '+money(b[source]));return}
-   var tx=txRead(),funding={available:0,savings:0,rewards:0},eventId=uid();funding[source]=amount;var investmentStamp=new Date().toISOString();tx.push({id:uid(),investmentEventId:eventId,created:String(Date.now()),createdAt:investmentStamp,updatedAt:investmentStamp,type:'expense',amount:amount,category:'Investment fund',description:'Investment fund contribution',date:date,method:'Transfer',funding:funding});try{txWrite(tx);events.push({id:eventId,type:'deposit',amount:amount,source:source,date:date,created:Date.now(),createdAt:investmentStamp,updatedAt:investmentStamp});state.events=events;save()}catch(err){try{txWrite(tx.filter(function(v){return v.investmentEventId!==eventId}))}catch(rollbackErr){}state.events=state.events.filter(function(v){return v.id!==eventId});alert('Could not save investment contribution. Check device storage.');return}closeEditor();showMessage('Money added to your investment fund.')}
-  else if(mode==='withdraw'){var amountW=round($('invAmount').value),p=portfolio();if(!amountW||amountW<=0||amountW>p.cash+.009){alert('Enter an amount up to your available investment fund cash ('+money(p.cash)+').');return}var txw=txRead();var withdrawalStamp=new Date().toISOString();txw.push({id:uid(),created:String(Date.now()),createdAt:withdrawalStamp,updatedAt:withdrawalStamp,type:'income',amount:amountW,category:'Investment withdrawal',description:'Withdrawn from investment fund',date:date,method:'Transfer'});try{txWrite(txw);events.push({id:uid(),type:'withdraw',amount:amountW,date:date,created:Date.now(),createdAt:withdrawalStamp,updatedAt:withdrawalStamp});state.events=events;save()}catch(err){alert('Could not save withdrawal.');return}closeEditor();showMessage('Money returned to Available Balance.')}
+   var tx=txRead(),funding={available:0,savings:0,rewards:0},eventId=uid();funding[source]=amount;tx.push({id:uid(),investmentEventId:eventId,created:String(Date.now()),type:'expense',amount:amount,category:'Investment fund',description:'Investment fund contribution',date:date,method:'Transfer',funding:funding});try{txWrite(tx);events.push({id:eventId,type:'deposit',amount:amount,source:source,date:date,created:Date.now()});state.events=events;save()}catch(err){try{txWrite(tx.filter(function(v){return v.investmentEventId!==eventId}))}catch(rollbackErr){}state.events=state.events.filter(function(v){return v.id!==eventId});alert('Could not save investment contribution. Check device storage.');return}closeEditor();showMessage('Money added to your investment fund.')}
+  else if(mode==='withdraw'){var amountW=round($('invAmount').value),p=portfolio();if(!amountW||amountW<=0||amountW>p.cash+.009){alert('Enter an amount up to your available investment fund cash ('+money(p.cash)+').');return}var txw=txRead();txw.push({id:uid(),created:String(Date.now()),type:'income',amount:amountW,category:'Investment withdrawal',description:'Withdrawn from investment fund',date:date,method:'Transfer'});try{txWrite(txw);events.push({id:uid(),type:'withdraw',amount:amountW,date:date,created:Date.now()});state.events=events;save()}catch(err){alert('Could not save withdrawal.');return}closeEditor();showMessage('Money returned to Available Balance.')}
   else if(mode==='buy'||mode==='sell'){var sym=String(mode==='buy'?$('invSymbol').value:$('invSellSymbol').value).trim().toUpperCase(),name=mode==='buy'?String($('invName').value).trim():((portfolio().rows.find(function(h){return h.symbol===sym})||{}).name||sym),qty=Number($('invQty').value),price=round($('invPrice').value),charges=round($('invCharges').value),amount=round(qty*price+(mode==='buy'?charges:-charges)),p=portfolio();if(!sym||!Number.isFinite(qty)||qty<=0||!price||price<=0||!Number.isFinite(charges)||charges<0){alert('Check the stock, quantity, price and charges.');return}
    if(mode==='buy'&&amount>p.cash+.009){alert('Insufficient investment fund cash. Available: '+money(p.cash));return}
    if(mode==='sell'){var holding=p.rows.find(function(h){return h.symbol===sym});if(!holding||qty>holding.qty+1e-8){alert('You cannot sell more shares than you own.');return}amount=round(qty*price-charges);if(amount<0){alert('Charges cannot exceed sale proceeds.');return}}
-   var tradeStamp=new Date().toISOString();events.push({id:uid(),type:mode,symbol:sym,name:name,quantity:qty,price:price,charges:charges,amount:Math.abs(amount),date:date,created:Date.now(),createdAt:tradeStamp,updatedAt:tradeStamp});state.events=events;try{save()}catch(err){state.events=state.events.filter(function(v){return v.id!==events[events.length-1].id});alert('Could not save stock transaction.');return}closeEditor();showMessage(mode==='buy'?'Stock purchase recorded.':'Stock sale recorded.')}
+   events.push({id:uid(),type:mode,symbol:sym,name:name,quantity:qty,price:price,charges:charges,amount:Math.abs(amount),date:date,created:Date.now()});state.events=events;try{save()}catch(err){state.events=state.events.filter(function(v){return v.id!==events[events.length-1].id});alert('Could not save stock transaction.');return}closeEditor();showMessage(mode==='buy'?'Stock purchase recorded.':'Stock sale recorded.')}
   else if(mode==='manual'){var ms=$('invManualSymbol').value.toUpperCase(),mp=round($('invManualPrice').value);if(!mp||mp<=0){alert('Enter a valid market price.');return}state.manualPrices[ms]=mp;save();closeEditor();showMessage('Manual price saved.')}
  }
  function closeEditor(){ $('investmentEditor').hidden=true;$('investmentEditorForm').reset();editorMode='';}
@@ -12629,26 +12187,24 @@ document.addEventListener('click',function(event){
 <script id="basics-section-controller">
 (function(){
   'use strict';
-  var TASKS_KEY='mealDiary.basics.tasks.v1',LOG_KEY='mealDiary.basics.completions.v1',COMPLETION_TS_KEY='mealDiary.basics.completionTimestamps.v1';
+  var TASKS_KEY='mealDiary.basics.tasks.v1',LOG_KEY='mealDiary.basics.completions.v1';
   var $=function(id){return document.getElementById(id);};
   var names=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
   function dateKey(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
   function read(key,fallback){try{var v=JSON.parse(localStorage.getItem(key));return v==null?fallback:v;}catch(e){return fallback;}}
   function save(key,value){try{localStorage.setItem(key,JSON.stringify(value));return true;}catch(e){return false;}}
-  var basicsNow=new Date().toISOString(),tasks=read(TASKS_KEY,null);
+  var tasks=read(TASKS_KEY,null);
   if(!Array.isArray(tasks)){
     tasks=[
-      {id:'basic-brush',name:'Brush teeth at night',frequency:'daily',weekday:null,reward:0,defaultTask:true,createdAt:basicsNow,updatedAt:basicsNow},
-      {id:'basic-uniform',name:'Prepare uniform for tomorrow',frequency:'daily',weekday:null,reward:0,defaultTask:true,createdAt:basicsNow,updatedAt:basicsNow},
-      {id:'basic-bath',name:'Take a bath',frequency:'daily',weekday:null,reward:0,defaultTask:true,createdAt:basicsNow,updatedAt:basicsNow},
-      {id:'basic-nails',name:'Trim nails',frequency:'weekly',weekday:0,reward:0,defaultTask:true,createdAt:basicsNow,updatedAt:basicsNow},
-      {id:'basic-hair-oil',name:'Oil hair',frequency:'weekly',weekday:6,reward:0,defaultTask:true,createdAt:basicsNow,updatedAt:basicsNow}
+      {id:'basic-brush',name:'Brush teeth at night',frequency:'daily',weekday:null,reward:0,defaultTask:true},
+      {id:'basic-uniform',name:'Prepare uniform for tomorrow',frequency:'daily',weekday:null,reward:0,defaultTask:true},
+      {id:'basic-bath',name:'Take a bath',frequency:'daily',weekday:null,reward:0,defaultTask:true},
+      {id:'basic-nails',name:'Trim nails',frequency:'weekly',weekday:0,reward:0,defaultTask:true},
+      {id:'basic-hair-oil',name:'Oil hair',frequency:'weekly',weekday:6,reward:0,defaultTask:true}
     ];save(TASKS_KEY,tasks);
   }
-  var tasksMigrated=false;tasks.forEach(function(t){if(!t.createdAt){t.createdAt=basicsNow;t.timestampSource='migration';tasksMigrated=true;}if(!t.updatedAt){t.updatedAt=t.createdAt||basicsNow;t.timestampSource=t.timestampSource||'migration';tasksMigrated=true;}if(!Number.isFinite(Number(t.reward))||Number(t.reward)<0)t.reward=0;});if(tasksMigrated)save(TASKS_KEY,tasks);
-  var logs=read(LOG_KEY,{}),completionTimestamps=read(COMPLETION_TS_KEY,{}),completionMigrated=false;
-  Object.keys(logs||{}).forEach(function(day){var row=logs[day];if(!row||typeof row!=='object'||Array.isArray(row))return;completionTimestamps[day]=completionTimestamps[day]&&typeof completionTimestamps[day]==='object'?completionTimestamps[day]:{};Object.keys(row).forEach(function(id){if(row[id]===true&&!completionTimestamps[day][id]){completionTimestamps[day][id]={createdAt:basicsNow,updatedAt:basicsNow,timestampSource:'migration'};completionMigrated=true;}});});if(completionMigrated)save(COMPLETION_TS_KEY,completionTimestamps);
-  var editingId=null;
+  tasks.forEach(function(t){if(!Number.isFinite(Number(t.reward))||Number(t.reward)<0)t.reward=0;});
+  var logs=read(LOG_KEY,{}),editingId=null;
   function due(t,d){return t.frequency==='daily'||Number(t.weekday)===d.getDay();}
   function schedule(t){return t.frequency==='daily'?'Every day':names[Number(t.weekday)]+' · Weekly';}
   function money(v){return '₹'+(Number(v)||0).toLocaleString('en-IN',{minimumFractionDigits:0,maximumFractionDigits:2});}
@@ -12690,8 +12246,8 @@ document.addEventListener('click',function(event){
     if(!name)return;if(!Number.isFinite(reward)||reward<0||reward>100000){alert('Enter a valid reward amount between ₹0 and ₹1,00,000.');return;}
     reward=Math.round(reward*100)/100;
     var frequency=$('basicsTaskFrequency').value,weekday=frequency==='weekly'?Number($('basicsTaskWeekday').value):null;
-    if(editingId){var old=tasks.find(function(t){return t.id===editingId;});if(old){old.name=name;old.frequency=frequency;old.weekday=weekday;old.reward=reward;old.updatedAt=new Date().toISOString();}}
-    else {var createdAt=new Date().toISOString();tasks.push({id:'custom-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,7),name:name,frequency:frequency,weekday:weekday,reward:reward,defaultTask:false,createdAt:createdAt,updatedAt:createdAt});}
+    if(editingId){var old=tasks.find(function(t){return t.id===editingId;});if(old){old.name=name;old.frequency=frequency;old.weekday=weekday;old.reward=reward;}}
+    else tasks.push({id:'custom-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,7),name:name,frequency:frequency,weekday:weekday,reward:reward,defaultTask:false});
     if(!save(TASKS_KEY,tasks)){alert('Could not save this task.');return;}closeForm();render();
   });
   $('basicsTaskList').addEventListener('click',function(e){
@@ -12699,15 +12255,14 @@ document.addEventListener('click',function(event){
     if(check){
       var id=check.getAttribute('data-basics-check'),key=dateKey(new Date()),task=tasks.find(function(t){return t.id===id;});
       logs[key]=logs[key]||{};
-      completionTimestamps[key]=completionTimestamps[key]&&typeof completionTimestamps[key]==='object'?completionTimestamps[key]:{};
       if(!logs[key][id]){
-        logs[key][id]=true;var completedAt=new Date().toISOString();completionTimestamps[key][id]={createdAt:completedAt,updatedAt:completedAt};
+        logs[key][id]=true;
         if(task&&Number(task.reward)>0&&window.MealDiaryFinance&&window.MealDiaryFinance.addBasicsTaskReward){
           var result=window.MealDiaryFinance.addBasicsTaskReward({taskId:id,taskName:task.name,date:key,amount:task.reward});
           if(!result){alert('Task marked complete, but its reward could not be saved. Please check your Finance storage.');}
         }
-      }else{logs[key][id]=false;delete completionTimestamps[key][id];}
-      save(LOG_KEY,logs);save(COMPLETION_TS_KEY,completionTimestamps);render();
+      }else{logs[key][id]=false;}
+      save(LOG_KEY,logs);render();
       if(window.MealDiaryFinance&&window.MealDiaryFinance.refresh)window.MealDiaryFinance.refresh();
       return;
     }
@@ -12949,47 +12504,6 @@ document.addEventListener('click',function(event){
 })();
 </script>
 
-
-<!-- Settings navigation reliability fix -->
-<script id="settings-navigation-reliability-fix">
-(function(){
-  'use strict';
-  function openSettings(){
-    var target=document.getElementById('settingsView');
-    if(!target) return;
-    document.querySelectorAll('.appView').forEach(function(view){view.hidden=view!==target;});
-    document.querySelectorAll('.navItem').forEach(function(btn){
-      btn.classList.toggle('active',btn.getAttribute('data-view')==='dashboardView');
-    });
-    try{localStorage.setItem('mealDiary.lastView','settingsView');}catch(e){}
-    window.scrollTo(0,0);
-    document.documentElement.scrollTop=0;
-    document.body.scrollTop=0;
-    if(typeof window.refreshMealDiarySettings==='function'){
-      try{window.refreshMealDiarySettings();}catch(e){}
-    }
-  }
-  document.addEventListener('click',function(event){
-    var button=event.target&&event.target.closest?event.target.closest('[data-dashboard-action="settings"]'):null;
-    if(!button)return;
-    event.preventDefault();
-    event.stopImmediatePropagation();
-    openSettings();
-  },true);
-  document.addEventListener('click',function(event){
-    var back=event.target&&event.target.closest?event.target.closest('[data-settings-back]'):null;
-    if(!back)return;
-    event.preventDefault();
-    event.stopImmediatePropagation();
-    var dashboard=document.getElementById('dashboardView');
-    if(!dashboard)return;
-    document.querySelectorAll('.appView').forEach(function(view){view.hidden=view!==dashboard;});
-    document.querySelectorAll('.navItem').forEach(function(btn){btn.classList.toggle('active',btn.getAttribute('data-view')==='dashboardView');});
-    try{localStorage.setItem('mealDiary.lastView','dashboardView');}catch(e){}
-    window.scrollTo(0,0);
-  },true);
-})();
-</script>
 </body>
 </html>
 
